@@ -25,6 +25,8 @@ import {
   detectCategoryFromFile,
   formatBytes,
 } from "@/lib/categories";
+import { saveBlobToIdb } from "@/lib/browser-vault";
+import type { StorageMode } from "@/lib/storage";
 
 interface DuplicateNotice {
   fileName: string;
@@ -38,6 +40,7 @@ interface QuickStashModalProps {
   initialUrl?: string;
   collections: StashCollection[];
   defaultCollectionId?: string | null;
+  storageMode?: StorageMode;
   onClose: () => void;
   onAdded: (assets: StashAsset[]) => void;
 }
@@ -108,6 +111,7 @@ export function QuickStashModal({
   initialUrl = "",
   collections,
   defaultCollectionId = null,
+  storageMode = "local-disk",
   onClose,
   onAdded,
 }: QuickStashModalProps) {
@@ -188,7 +192,24 @@ export function QuickStashModal({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Bulk import failed");
       if (Array.isArray(data.created) && data.created.length > 0) {
-        onAdded(data.created);
+        let finalAssets: StashAsset[] = data.created;
+        if (storageMode === "vercel-ephemeral") {
+          // Persist binary blobs in browser IndexedDB so uploads survive Vercel lambda isolation & refresh
+          finalAssets = await Promise.all(
+            (data.created as StashAsset[]).map(async (asset) => {
+              const matchedFile = files.find((f) => f.name === asset.fileName);
+              if (matchedFile) {
+                await saveBlobToIdb(asset.id, matchedFile);
+                return {
+                  ...asset,
+                  mediaUrl: URL.createObjectURL(matchedFile),
+                };
+              }
+              return asset;
+            })
+          );
+        }
+        onAdded(finalAssets);
       }
       onClose();
     } catch (err) {
@@ -248,7 +269,24 @@ export function QuickStashModal({
       if (!res.ok) throw new Error(data.error || "Upload failed");
 
       if (Array.isArray(data.created) && data.created.length > 0) {
-        onAdded(data.created);
+        let finalAssets: StashAsset[] = data.created;
+        if (storageMode === "vercel-ephemeral") {
+          // Persist binary blobs in browser IndexedDB so uploads survive Vercel lambda isolation & refresh
+          finalAssets = await Promise.all(
+            (data.created as StashAsset[]).map(async (asset) => {
+              const matchedFile = files.find((f) => f.name === asset.fileName);
+              if (matchedFile) {
+                await saveBlobToIdb(asset.id, matchedFile);
+                return {
+                  ...asset,
+                  mediaUrl: URL.createObjectURL(matchedFile),
+                };
+              }
+              return asset;
+            })
+          );
+        }
+        onAdded(finalAssets);
       }
 
       if (Array.isArray(data.duplicates) && data.duplicates.length > 0) {
@@ -334,7 +372,24 @@ export function QuickStashModal({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Bulk import failed");
       if (Array.isArray(data.created) && data.created.length > 0) {
-        onAdded(data.created);
+        let finalAssets: StashAsset[] = data.created;
+        if (storageMode === "vercel-ephemeral") {
+          // Persist binary blobs in browser IndexedDB so uploads survive Vercel lambda isolation & refresh
+          finalAssets = await Promise.all(
+            (data.created as StashAsset[]).map(async (asset) => {
+              const matchedFile = files.find((f) => f.name === asset.fileName);
+              if (matchedFile) {
+                await saveBlobToIdb(asset.id, matchedFile);
+                return {
+                  ...asset,
+                  mediaUrl: URL.createObjectURL(matchedFile),
+                };
+              }
+              return asset;
+            })
+          );
+        }
+        onAdded(finalAssets);
       }
       onClose();
     } catch (err) {
@@ -590,7 +645,24 @@ export function QuickStashModal({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Bulk import failed");
       if (Array.isArray(data.created) && data.created.length > 0) {
-        onAdded(data.created);
+        let finalAssets: StashAsset[] = data.created;
+        if (storageMode === "vercel-ephemeral") {
+          // Persist binary blobs in browser IndexedDB so uploads survive Vercel lambda isolation & refresh
+          finalAssets = await Promise.all(
+            (data.created as StashAsset[]).map(async (asset) => {
+              const matchedFile = files.find((f) => f.name === asset.fileName);
+              if (matchedFile) {
+                await saveBlobToIdb(asset.id, matchedFile);
+                return {
+                  ...asset,
+                  mediaUrl: URL.createObjectURL(matchedFile),
+                };
+              }
+              return asset;
+            })
+          );
+        }
+        onAdded(finalAssets);
       }
       onClose();
     } catch (err) {

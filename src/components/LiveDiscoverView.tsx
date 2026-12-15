@@ -514,8 +514,14 @@ export function LiveDiscoverView({
       const data = await res.json();
       if (res.ok && data.asset) {
         onImportedAssets([data.asset]);
-        onShowToast(`Imported "${payload.title}" to Vault`);
+        onShowToast(
+          `Stashed "${payload.title}" — Vault now ${existingAssets.length + 1} assets!`
+        );
+      } else {
+        onShowToast(data.error || "Failed to stash asset");
       }
+    } catch {
+      onShowToast("Network error while stashing asset");
     } finally {
       setImportingIds((p) => ({ ...p, [key]: false }));
     }
@@ -631,6 +637,14 @@ export function LiveDiscoverView({
             <p className="mt-0.5 text-xs text-slate-400">
               Cari &amp; import langsung jutaan CC0 Audio/SFX &amp; Gambar Openverse, 1.900+ Google Fonts, 100+ Meme Imgflip, 24 Fontshare, 16 BGM Kevin MacLeod, Pexels &amp; GIPHY — 1 klik masuk Vault!
             </p>
+          </div>
+          <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3.5 py-2 text-right">
+            <span className="block font-mono text-[10px] uppercase text-emerald-300">
+              Your Vault
+            </span>
+            <span className="font-mono text-base font-bold text-white">
+              {existingAssets.length} Assets
+            </span>
           </div>
         </div>
 

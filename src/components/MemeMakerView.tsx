@@ -12,9 +12,12 @@ import {
   Check,
 } from "lucide-react";
 import type { StashAsset } from "@/types/asset";
+import type { StorageMode } from "@/lib/storage";
+import { saveBlobToIdb } from "@/lib/browser-vault";
 
 interface MemeMakerViewProps {
   assets: StashAsset[];
+  storageMode?: StorageMode;
   onSavedAsset: (asset: StashAsset) => void;
   onShowToast: (msg: string) => void;
 }
@@ -31,6 +34,7 @@ const loadedMakerFonts = new Set<string>();
 
 export function MemeMakerView({
   assets,
+  storageMode = "local-disk",
   onSavedAsset,
   onShowToast,
 }: MemeMakerViewProps) {
@@ -296,7 +300,15 @@ export function MemeMakerView({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Save failed");
       if (data.created?.[0]) {
-        onSavedAsset(data.created[0]);
+        let createdAsset: StashAsset = data.created[0];
+        if (storageMode === "vercel-ephemeral") {
+          await saveBlobToIdb(createdAsset.id, blob);
+          createdAsset = {
+            ...createdAsset,
+            mediaUrl: URL.createObjectURL(blob),
+          };
+        }
+        onSavedAsset(createdAsset);
         setSavedOk(true);
         onShowToast("Saved custom PNG directly into your Vault!");
         setTimeout(() => setSavedOk(false), 2000);

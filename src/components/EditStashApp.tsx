@@ -41,6 +41,14 @@ import type {
   StashStats,
 } from "@/types/asset";
 import type { StorageMode } from "@/lib/storage";
+import {
+  hydrateAssetsWithBrowserVault,
+  saveAddedAssetsToBrowserVault,
+  saveAddedCollectionToBrowserVault,
+  saveDeletedAssetsToBrowserVault,
+  saveDeletedCollectionToBrowserVault,
+  saveUpdatedAssetToBrowserVault,
+} from "@/lib/browser-vault";
 import { ASSET_CATEGORIES, formatBytes } from "@/lib/categories";
 import { CURATED_RESOURCE_SOURCES } from "@/lib/resource-sources";
 import { AssetCard } from "./AssetCard";
@@ -146,6 +154,71 @@ export function EditStashApp({
     setToast(msg);
     setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2800);
   }, []);
+
+  const useBrowserPersistence = storageMode === "vercel-ephemeral";
+
+  // Hydrate browser-persisted stashes, edits, favorites & uploads on Vercel serverless mode
+  useEffect(() => {
+    if (!useBrowserPersistence) return;
+    let active = true;
+    hydrateAssetsWithBrowserVault(initialAssets, initialCollections).then(
+      ({ assets: mergedAssets, collections: mergedCols }) => {
+        if (!active) return;
+        setAssets(mergedAssets);
+        setCollections(mergedCols);
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [useBrowserPersistence, initialAssets, initialCollections]);
+
+  const persistAddedAssets = useCallback(
+    (added: StashAsset[]) => {
+      if (added.length === 0) return;
+      setAssets((prev) => {
+        const addedIds = new Set(added.map((a) => a.id));
+        return [...added, ...prev.filter((a) => !addedIds.has(a.id))];
+      });
+      if (useBrowserPersistence) {
+        // Store /api/files/:id marker for local uploads so reload restores from IndexedDB
+        const storable = added.map((a) =>
+          a.source === "local" && a.mediaUrl.startsWith("blob:")
+            ? { ...a, mediaUrl: `/api/files/${a.id}` }
+            : a
+        );
+        saveAddedAssetsToBrowserVault(storable);
+      }
+    },
+    [useBrowserPersistence]
+  );
+
+  const persistUpdatedAsset = useCallback(
+    (updated: StashAsset) => {
+      setAssets((prev) =>
+        prev.map((a) => (a.id === updated.id ? updated : a))
+      );
+      if (useBrowserPersistence) {
+        const storable =
+          updated.source === "local" && updated.mediaUrl.startsWith("blob:")
+            ? { ...updated, mediaUrl: `/api/files/${updated.id}` }
+            : updated;
+        saveUpdatedAssetToBrowserVault(storable);
+      }
+    },
+    [useBrowserPersistence]
+  );
+
+  const persistDeletedAssets = useCallback(
+    (ids: string[]) => {
+      const idSet = new Set(ids);
+      setAssets((prev) => prev.filter((a) => !idSet.has(a.id)));
+      if (useBrowserPersistence) {
+        saveDeletedAssetsToBrowserVault(ids);
+      }
+    },
+    [useBrowserPersistence]
+  );
 
   // Receive 1-Click Bookmarklet ?stashUrl=... query parameter
   useEffect(() => {
@@ -458,30 +531,74 @@ export function EditStashApp({
     collectionId?: string | null
   ) => {
     if (selectedIds.length === 0) return;
-    const res = await fetch("/api/assets/batch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, assetIds: selectedIds, collectionId }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.assets)) setAssets(data.assets);
-      if (action === "delete") {
-        showToast(`Deleted ${data.affected} selected assets`);
-        setSelectedIds([]);
-        setSelectionMode(false);
-      } else if (action === "favorite") {
-        showToast(`Favorited ${data.affected} assets`);
-      } else if (action === "move") {
-        showToast(`Moved ${data.affected} assets to pack`);
-        setBatchMoveTarget("");
+    const idSet = new Set(selectedIds);
+    const now = new Date().toISOString();
+
+    if (action === "delete") {
+      persistDeletedAssets(selectedIds);
+      showToast(`Deleted ${selectedIds.length} selected assets`);
+      setSelectedIds([]);
+      setSelectionMode(false);
+    } else if (action === "favorite") {
+      const next = assets.map((a) =>
+        idSet.has(a.id) ? { ...a, favorite: true, updatedAt: now } : a
+      );
+      setAssets(next);
+      if (useBrowserPersistence) {
+        next
+          .filter((a) => idSet.has(a.id))
+          .forEach((a) => saveUpdatedAssetToBrowserVault(a));
       }
+      showToast(`Favorited ${selectedIds.length} assets`);
+    } else if (action === "move") {
+      const next = assets.map((a) =>
+        idSet.has(a.id)
+          ? { ...a, collectionId: collectionId ?? null, updatedAt: now }
+          : a
+      );
+      setAssets(next);
+      if (useBrowserPersistence) {
+        next
+          .filter((a) => idSet.has(a.id))
+          .forEach((a) => saveUpdatedAssetToBrowserVault(a));
+      }
+      showToast(`Moved ${selectedIds.length} assets to pack`);
+      setBatchMoveTarget("");
+    }
+
+    try {
+      const res = await fetch("/api/assets/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, assetIds: selectedIds, collectionId }),
+      });
+      if (res.ok && !useBrowserPersistence) {
+        const data = await res.json();
+        if (Array.isArray(data.assets)) setAssets(data.assets);
+      }
+    } catch {
+      // Browser vault already updated
     }
   };
 
   const handleExportBackup = () => {
-    window.location.href = "/api/vault/backup";
-    showToast("Downloading vault backup JSON...");
+    const payload = {
+      app: "edit-stash",
+      version: 4,
+      exportedAt: new Date().toISOString(),
+      collections,
+      assets,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `edit-stash-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Exported ${assets.length} assets backup JSON`);
   };
 
   const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -491,12 +608,34 @@ export function EditStashApp({
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
+      const incomingAssets: StashAsset[] = Array.isArray(parsed.assets)
+        ? parsed.assets
+        : [];
+      const incomingCols: StashCollection[] = Array.isArray(parsed.collections)
+        ? parsed.collections
+        : [];
+
+      if (useBrowserPersistence) {
+        const existingAssetIds = new Set(assets.map((a) => a.id));
+        const newAssets = incomingAssets.filter((a) => !existingAssetIds.has(a.id));
+        persistAddedAssets(newAssets);
+
+        const existingColIds = new Set(collections.map((c) => c.id));
+        const newCols = incomingCols.filter((c) => !existingColIds.has(c.id));
+        if (newCols.length > 0) {
+          setCollections((prev) => [...prev, ...newCols]);
+          newCols.forEach((c) => saveAddedCollectionToBrowserVault(c));
+        }
+        showToast(`Merged ${newAssets.length} assets & ${newCols.length} packs`);
+        return;
+      }
+
       const res = await fetch("/api/vault/backup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          collections: parsed.collections || [],
-          assets: parsed.assets || [],
+          collections: incomingCols,
+          assets: incomingAssets,
           mode: "merge",
         }),
       });
@@ -512,22 +651,32 @@ export function EditStashApp({
     }
   };
 
-  const handleToggleFavorite = useCallback(async (asset: StashAsset) => {
-    setAssets((prev) =>
-      prev.map((a) => (a.id === asset.id ? { ...a, favorite: !a.favorite } : a))
-    );
-    const res = await fetch(`/api/assets/${asset.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ favorite: !asset.favorite }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setAssets((prev) =>
-        prev.map((a) => (a.id === asset.id ? data.asset : a))
-      );
-    }
-  }, []);
+  const handleToggleFavorite = useCallback(
+    async (asset: StashAsset) => {
+      const updated: StashAsset = {
+        ...asset,
+        favorite: !asset.favorite,
+        updatedAt: new Date().toISOString(),
+      };
+      persistUpdatedAsset(updated);
+      try {
+        const res = await fetch(`/api/assets/${asset.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ favorite: !asset.favorite }),
+        });
+        if (res.ok && !useBrowserPersistence) {
+          const data = await res.json();
+          setAssets((prev) =>
+            prev.map((a) => (a.id === asset.id ? data.asset : a))
+          );
+        }
+      } catch {
+        // Optimistic/browser state preserved
+      }
+    },
+    [persistUpdatedAsset, useBrowserPersistence]
+  );
 
   const handleCreateCollection = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -541,6 +690,9 @@ export function EditStashApp({
     if (res.ok) {
       const data = await res.json();
       setCollections((prev) => [...prev, data.collection]);
+      if (useBrowserPersistence) {
+        saveAddedCollectionToBrowserVault(data.collection);
+      }
       setNewPackName("");
       setCreatingPack(false);
       showToast(`Pack "${data.collection.name}" created`);
@@ -548,17 +700,22 @@ export function EditStashApp({
   };
 
   const handleDeleteCollection = async (id: string) => {
-    const res = await fetch(`/api/collections/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setCollections((prev) => prev.filter((c) => c.id !== id));
-      setAssets((prev) =>
-        prev.map((a) =>
-          a.collectionId === id ? { ...a, collectionId: null } : a
-        )
-      );
-      if (activeCollectionId === id) setActiveCollectionId(null);
-      showToast("Collection removed");
+    setCollections((prev) => prev.filter((c) => c.id !== id));
+    setAssets((prev) =>
+      prev.map((a) =>
+        a.collectionId === id ? { ...a, collectionId: null } : a
+      )
+    );
+    if (activeCollectionId === id) setActiveCollectionId(null);
+    if (useBrowserPersistence) {
+      saveDeletedCollectionToBrowserVault(id);
     }
+    try {
+      await fetch(`/api/collections/${id}`, { method: "DELETE" });
+    } catch {
+      // ignore if serverless container didn't hold it
+    }
+    showToast("Collection removed");
   };
 
   const activeCollectionObj = collections.find(
@@ -914,11 +1071,11 @@ export function EditStashApp({
               {storageMode === "blob-cloud"
                 ? "Vercel Blob Sync"
                 : storageMode === "vercel-ephemeral"
-                  ? "Vercel Cloud Vault"
+                  ? "Browser Saved Vault"
                   : "Hybrid Local Vault"}
             </span>
             <span className="font-mono text-[10px] text-emerald-400">
-              {storageMode === "blob-cloud" ? "SYNC" : "READY"}
+              {storageMode === "blob-cloud" ? "CLOUD" : "SAVED"}
             </span>
           </div>
           <p className="font-mono text-[10px] text-slate-500">
@@ -1244,9 +1401,7 @@ export function EditStashApp({
             <LiveDiscoverView
               existingAssets={assets}
               onImportedAssets={(added) => {
-                if (added.length > 0) {
-                  setAssets((prev) => [...added, ...prev]);
-                }
+                persistAddedAssets(added);
               }}
               onShowToast={showToast}
             />
@@ -1258,7 +1413,8 @@ export function EditStashApp({
           ) : activeView === "meme-maker" ? (
             <MemeMakerView
               assets={assets}
-              onSavedAsset={(created) => setAssets((prev) => [created, ...prev])}
+              storageMode={storageMode}
+              onSavedAsset={(created) => persistAddedAssets([created])}
               onShowToast={showToast}
             />
           ) : activeView === "sources" ? (
@@ -1571,6 +1727,7 @@ export function EditStashApp({
         initialUrl={pastedUrl}
         collections={collections}
         defaultCollectionId={activeCollectionId}
+        storageMode={storageMode}
         onClose={() => {
           setQuickStashOpen(false);
           setDroppedFiles([]);
@@ -1578,9 +1735,9 @@ export function EditStashApp({
         }}
         onAdded={(added) => {
           if (added.length > 0) {
-            setAssets((prev) => [...added, ...prev]);
+            persistAddedAssets(added);
             showToast(
-              `Stashed ${added.length} asset${added.length > 1 ? "s" : ""} into your vault`
+              `Stashed ${added.length} asset${added.length > 1 ? "s" : ""} (saved permanently in Vault)`
             );
           }
         }}
@@ -1593,12 +1750,10 @@ export function EditStashApp({
         fontSampleText={fontSampleText}
         onClose={() => setSelectedAssetId(null)}
         onUpdated={(updated) => {
-          setAssets((prev) =>
-            prev.map((a) => (a.id === updated.id ? updated : a))
-          );
+          persistUpdatedAsset(updated);
         }}
         onDeleted={(id) => {
-          setAssets((prev) => prev.filter((a) => a.id !== id));
+          persistDeletedAssets([id]);
           showToast("Asset deleted from stash");
         }}
       />

@@ -85,6 +85,13 @@ export async function POST(request: NextRequest) {
       mimeType = "font/woff2";
     } else {
       meta.embedProvider = "direct";
+      if (mimeType === "text/html") {
+        if (category === "sfx") mimeType = "audio/mpeg";
+        else if (category === "broll") mimeType = "video/mp4";
+        else if (category === "meme" || category === "overlay" || category === "texture") {
+          mimeType = "image/jpeg";
+        }
+      }
     }
 
     const defaultTitle = fontshare
