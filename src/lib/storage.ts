@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import { del, list, put } from "@vercel/blob";
 import type {
   AssetCategory,
   StashAsset,
@@ -12,6 +13,15 @@ import { detectCategoryFromFile } from "@/lib/categories";
 import { CURRENT_DB_VERSION, createSeedCatalog } from "@/lib/demo-catalog";
 
 export const IS_VERCEL_ENV = Boolean(process.env.VERCEL);
+export const IS_BLOB_SYNC = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+export type StorageMode = "blob-cloud" | "vercel-ephemeral" | "local-disk";
+export const STORAGE_MODE: StorageMode = IS_BLOB_SYNC
+  ? "blob-cloud"
+  : IS_VERCEL_ENV
+    ? "vercel-ephemeral"
+    : "local-disk";
+
+const BLOB_DB_PATH = "edit-stash/stash-db.json";
 const DATA_DIR = IS_VERCEL_ENV
   ? path.join(os.tmpdir(), "edit-stash-data")
   : path.join(process.cwd(), "data");
@@ -23,12 +33,95 @@ export function computeBufferSha256(buffer: Buffer): string {
   return crypto.createHash("sha256").update(buffer).digest("hex");
 }
 
+export async function saveUploadedFile(
+  id: string,
+  storedFileName: string,
+  buffer: Buffer,
+  mimeType: string
+): Promise<string> {
+  if (IS_BLOB_SYNC) {
+    const blob = await put(`edit-stash/uploads/${storedFileName}`, buffer, {
+      access: "public",
+      contentType: mimeType,
+      addRandomSuffix: false,
+      allowOverwrite: true,
+    });
+    return blob.url;
+  }
+  await ensureDirs();
+  await fs.writeFile(path.join(UPLOADS_DIR, storedFileName), buffer);
+  return `/api/files/${id}`;
+}
+
+export async function deleteUploadedFile(asset: StashAsset): Promise<void> {
+  if (asset.source !== "local") return;
+  if (IS_BLOB_SYNC && asset.mediaUrl.startsWith("https://")) {
+    await del(asset.mediaUrl).catch(() => {});
+    return;
+  }
+  if (asset.storedFileName) {
+    const target = path.resolve(UPLOADS_DIR, asset.storedFileName);
+    if (target.startsWith(path.resolve(UPLOADS_DIR))) {
+      await fs.unlink(target).catch(() => {});
+    }
+  }
+}
+
 async function ensureDirs(): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.mkdir(UPLOADS_DIR, { recursive: true });
 }
 
+function migrateDatabaseIfNeeded(parsed: StashDatabase): boolean {
+  if ((parsed.version || 1) >= CURRENT_DB_VERSION) return false;
+  const seed = createSeedCatalog();
+  const existingColIds = new Set(parsed.collections.map((c) => c.id));
+  for (const col of seed.collections) {
+    if (!existingColIds.has(col.id)) {
+      parsed.collections.push(col);
+    }
+  }
+  const existingAssetIds = new Set(parsed.assets.map((a) => a.id));
+  for (const asset of seed.assets) {
+    if (!existingAssetIds.has(asset.id)) {
+      parsed.assets.push(asset);
+    }
+  }
+  parsed.version = CURRENT_DB_VERSION;
+  return true;
+}
+
 export async function readDatabase(): Promise<StashDatabase> {
+  if (IS_BLOB_SYNC) {
+    try {
+      const { blobs } = await list({ prefix: BLOB_DB_PATH, limit: 5 });
+      const exact = blobs.find((b) => b.pathname === BLOB_DB_PATH) || blobs[0];
+      if (exact?.url) {
+        const res = await fetch(`${exact.url}?t=${Date.now()}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const parsed = (await res.json()) as StashDatabase;
+          if (
+            parsed &&
+            Array.isArray(parsed.assets) &&
+            Array.isArray(parsed.collections)
+          ) {
+            if (migrateDatabaseIfNeeded(parsed)) {
+              await writeDatabase(parsed);
+            }
+            return parsed;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Vercel Blob readDatabase fallback:", err);
+    }
+    const seed = createSeedCatalog();
+    await writeDatabase(seed);
+    return seed;
+  }
+
   await ensureDirs();
   try {
     const raw = await fs.readFile(DB_FILE, "utf8");
@@ -41,22 +134,7 @@ export async function readDatabase(): Promise<StashDatabase> {
       throw new Error("Invalid DB schema");
     }
 
-    // Automatically upgrade older v1 vaults by merging newly added studio assets & packs
-    if ((parsed.version || 1) < CURRENT_DB_VERSION) {
-      const seed = createSeedCatalog();
-      const existingColIds = new Set(parsed.collections.map((c) => c.id));
-      for (const col of seed.collections) {
-        if (!existingColIds.has(col.id)) {
-          parsed.collections.push(col);
-        }
-      }
-      const existingAssetIds = new Set(parsed.assets.map((a) => a.id));
-      for (const asset of seed.assets) {
-        if (!existingAssetIds.has(asset.id)) {
-          parsed.assets.push(asset);
-        }
-      }
-      parsed.version = CURRENT_DB_VERSION;
+    if (migrateDatabaseIfNeeded(parsed)) {
       await writeDatabase(parsed);
     }
 
@@ -69,6 +147,16 @@ export async function readDatabase(): Promise<StashDatabase> {
 }
 
 export async function writeDatabase(db: StashDatabase): Promise<void> {
+  if (IS_BLOB_SYNC) {
+    await put(BLOB_DB_PATH, JSON.stringify(db, null, 2), {
+      access: "public",
+      contentType: "application/json",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+    });
+    return;
+  }
+
   await ensureDirs();
   const tempFile = `${DB_FILE}.${crypto.randomBytes(4).toString("hex")}.tmp`;
   await fs.writeFile(tempFile, JSON.stringify(db, null, 2), "utf8");

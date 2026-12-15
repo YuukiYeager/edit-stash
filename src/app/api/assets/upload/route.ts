@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import {
-  UPLOADS_DIR,
   computeBufferSha256,
   inferMimeFromFilename,
   readDatabase,
   sanitizeFilename,
+  saveUploadedFile,
   writeDatabase,
 } from "@/lib/storage";
 import { detectCategoryFromFile } from "@/lib/categories";
@@ -53,7 +52,6 @@ export async function POST(request: NextRequest) {
       .filter(Boolean);
 
     const db = await readDatabase();
-    await fs.mkdir(UPLOADS_DIR, { recursive: true });
 
     const existingHashMap = new Map<string, StashAsset>();
     for (const existing of db.assets) {
@@ -89,14 +87,18 @@ export async function POST(request: NextRequest) {
       const id = `ast-${crypto.randomBytes(6).toString("hex")}`;
       const safeOriginal = sanitizeFilename(file.name);
       const storedFileName = `${id}-${safeOriginal}`;
-      const destPath = path.join(UPLOADS_DIR, storedFileName);
-
-      await fs.writeFile(destPath, buffer);
 
       const mimeType =
         file.type && file.type !== "application/octet-stream"
           ? file.type
           : inferMimeFromFilename(file.name);
+
+      const mediaUrl = await saveUploadedFile(
+        id,
+        storedFileName,
+        buffer,
+        mimeType
+      );
 
       const category: AssetCategory =
         explicitCategory !== "auto"
@@ -147,7 +149,7 @@ export async function POST(request: NextRequest) {
         storedFileName,
         mimeType,
         fileSize: buffer.byteLength,
-        mediaUrl: `/api/files/${id}`,
+        mediaUrl,
         tags: mergedTags,
         collectionId,
         favorite: false,

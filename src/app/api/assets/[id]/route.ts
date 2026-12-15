@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "node:fs/promises";
-import path from "node:path";
-import { UPLOADS_DIR, readDatabase, writeDatabase } from "@/lib/storage";
+import { deleteUploadedFile, readDatabase, writeDatabase } from "@/lib/storage";
 import type { AssetCategory, PreviewBlendMode } from "@/types/asset";
 
 export const runtime = "nodejs";
@@ -100,12 +98,7 @@ export async function DELETE(
     const [removed] = db.assets.splice(index, 1);
     await writeDatabase(db);
 
-    if (removed.source === "local" && removed.storedFileName) {
-      const target = path.resolve(UPLOADS_DIR, removed.storedFileName);
-      if (target.startsWith(path.resolve(UPLOADS_DIR))) {
-        await fs.unlink(target).catch(() => {});
-      }
-    }
+    await deleteUploadedFile(removed);
 
     return NextResponse.json({ deleted: id });
   } catch (error) {

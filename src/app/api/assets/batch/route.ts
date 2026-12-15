@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "node:fs/promises";
-import path from "node:path";
-import { UPLOADS_DIR, readDatabase, writeDatabase } from "@/lib/storage";
+import { deleteUploadedFile, readDatabase, writeDatabase } from "@/lib/storage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,12 +30,7 @@ export async function POST(request: NextRequest) {
       await writeDatabase(db);
 
       for (const removed of toDelete) {
-        if (removed.source === "local" && removed.storedFileName) {
-          const target = path.resolve(UPLOADS_DIR, removed.storedFileName);
-          if (target.startsWith(path.resolve(UPLOADS_DIR))) {
-            await fs.unlink(target).catch(() => {});
-          }
-        }
+        await deleteUploadedFile(removed);
       }
       return NextResponse.json({
         action: "delete",

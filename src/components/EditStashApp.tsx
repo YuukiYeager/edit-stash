@@ -30,6 +30,9 @@ import {
   Cloud,
   Compass,
   Globe,
+  Disc3,
+  Wand2,
+  Bookmark,
 } from "lucide-react";
 import type {
   AssetCategory,
@@ -37,6 +40,7 @@ import type {
   StashCollection,
   StashStats,
 } from "@/types/asset";
+import type { StorageMode } from "@/lib/storage";
 import { ASSET_CATEGORIES, formatBytes } from "@/lib/categories";
 import { CURATED_RESOURCE_SOURCES } from "@/lib/resource-sources";
 import { AssetCard } from "./AssetCard";
@@ -46,12 +50,15 @@ import { CommandPalette } from "./CommandPalette";
 import { BrandLogo } from "./BrandLogo";
 import { ResourceHubView } from "./ResourceHubView";
 import { LiveDiscoverView } from "./LiveDiscoverView";
+import { SoundboardView } from "./SoundboardView";
+import { MemeMakerView } from "./MemeMakerView";
+import { StudioToolsModal } from "./StudioToolsModal";
 
 interface EditStashAppProps {
   initialAssets: StashAsset[];
   initialCollections: StashCollection[];
   initialStats: StashStats;
-  isCloudEnv?: boolean;
+  storageMode?: StorageMode;
 }
 
 const CATEGORY_ICONS: Record<
@@ -80,16 +87,16 @@ export function EditStashApp({
   initialAssets,
   initialCollections,
   initialStats,
-  isCloudEnv = false,
+  storageMode = "local-disk",
 }: EditStashAppProps) {
   const [assets, setAssets] = useState<StashAsset[]>(initialAssets);
   const [collections, setCollections] =
     useState<StashCollection[]>(initialCollections);
 
   // Filters & view state
-  const [activeView, setActiveView] = useState<"vault" | "discover" | "sources">(
-    "vault"
-  );
+  const [activeView, setActiveView] = useState<
+    "vault" | "discover" | "sources" | "soundboard" | "meme-maker"
+  >("vault");
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<AssetCategory | "all">(
     "all"
@@ -119,6 +126,7 @@ export function EditStashApp({
   const [droppedFiles, setDroppedFiles] = useState<File[]>([]);
   const [pastedUrl, setPastedUrl] = useState("");
   const [commandOpen, setCommandOpen] = useState(false);
+  const [toolsModalOpen, setToolsModalOpen] = useState(false);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [globalDragging, setGlobalDragging] = useState(false);
@@ -138,6 +146,20 @@ export function EditStashApp({
     setToast(msg);
     setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2800);
   }, []);
+
+  // Receive 1-Click Bookmarklet ?stashUrl=... query parameter
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const incomingUrl = params.get("stashUrl");
+    if (incomingUrl && /^https?:\/\//i.test(incomingUrl)) {
+      setDroppedFiles([]);
+      setPastedUrl(incomingUrl);
+      setQuickStashOpen(true);
+      showToast("Link received from Bookmarklet!");
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, [showToast]);
 
   // Keyboard shortcuts: Ctrl+K opens Raycast Command Palette, / focuses search bar
   useEffect(() => {
@@ -648,7 +670,47 @@ export function EditStashApp({
               Live Discover
             </span>
             <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-cyan-300">
-              140+
+              LIVE
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveView("soundboard");
+              setMobileMenuOpen(false);
+            }}
+            className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+              activeView === "soundboard"
+                ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-100"
+                : "text-slate-300 hover:bg-white/[0.04] hover:text-white"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <Disc3 className="h-4 w-4 text-emerald-400" />
+              SFX Soundboard
+            </span>
+            <span className="font-mono text-[10px] text-emerald-300">1–9</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveView("meme-maker");
+              setMobileMenuOpen(false);
+            }}
+            className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+              activeView === "meme-maker"
+                ? "border border-rose-500/40 bg-rose-500/15 text-rose-100"
+                : "text-slate-300 hover:bg-white/[0.04] hover:text-white"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <Wand2 className="h-4 w-4 text-rose-400" />
+              Meme &amp; Thumb Maker
+            </span>
+            <span className="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[9px] text-rose-300">
+              PNG
             </span>
           </button>
 
@@ -837,24 +899,43 @@ export function EditStashApp({
         </div>
       </nav>
 
-      {/* Vault Storage & Backup Footer */}
+      {/* Vault Storage, Bookmarklet & Cloud Sync Footer */}
       <div className="border-t border-white/[0.08] p-3.5">
         <div className="space-y-2.5 rounded-xl border border-white/[0.08] bg-[#080A0E] p-3">
           <div className="flex items-center justify-between text-[11px]">
             <span className="inline-flex items-center gap-1.5 font-medium text-slate-300">
-              {isCloudEnv ? (
+              {storageMode === "blob-cloud" ? (
+                <Cloud className="h-3.5 w-3.5 text-emerald-400" />
+              ) : storageMode === "vercel-ephemeral" ? (
                 <Cloud className="h-3.5 w-3.5 text-cyan-400" />
               ) : (
                 <HardDrive className="h-3.5 w-3.5 text-cyan-400" />
               )}
-              {isCloudEnv ? "Vercel Cloud Vault" : "Hybrid Local Vault"}
+              {storageMode === "blob-cloud"
+                ? "Vercel Blob Sync"
+                : storageMode === "vercel-ephemeral"
+                  ? "Vercel Cloud Vault"
+                  : "Hybrid Local Vault"}
             </span>
-            <span className="font-mono text-[10px] text-emerald-400">READY</span>
+            <span className="font-mono text-[10px] text-emerald-400">
+              {storageMode === "blob-cloud" ? "SYNC" : "READY"}
+            </span>
           </div>
           <p className="font-mono text-[10px] text-slate-500">
             {stats.totalAssets} assets · {formatBytes(stats.totalSizeBytes)} stored
           </p>
-          <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              setToolsModalOpen(true);
+              setMobileMenuOpen(false);
+            }}
+            className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-200 transition-colors hover:bg-rose-500/20"
+          >
+            <Bookmark className="h-3 w-3" />
+            Bookmarklet &amp; Cloud Sync
+          </button>
+          <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={handleExportBackup}
@@ -959,6 +1040,38 @@ export function EditStashApp({
               >
                 <Globe className="h-3.5 w-3.5 text-cyan-400" />
                 <span className="hidden sm:inline">Discover</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveView((v) => (v === "soundboard" ? "vault" : "soundboard"))
+                }
+                className={`hidden h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors md:inline-flex ${
+                  activeView === "soundboard"
+                    ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                    : "border-white/[0.09] bg-[#11141C] text-slate-300 hover:bg-white/10 hover:text-white"
+                }`}
+                title="SFX Soundboard Deck (Keys 1-9)"
+              >
+                <Disc3 className="h-3.5 w-3.5 text-emerald-400" />
+                <span className="hidden xl:inline">Pads</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveView((v) => (v === "meme-maker" ? "vault" : "meme-maker"))
+                }
+                className={`hidden h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors md:inline-flex ${
+                  activeView === "meme-maker"
+                    ? "border-rose-400/50 bg-rose-500/20 text-rose-200"
+                    : "border-white/[0.09] bg-[#11141C] text-slate-300 hover:bg-white/10 hover:text-white"
+                }`}
+                title="Quick Meme & YouTube Thumbnail Maker"
+              >
+                <Wand2 className="h-3.5 w-3.5 text-rose-400" />
+                <span className="hidden xl:inline">Maker</span>
               </button>
 
               <button
@@ -1125,7 +1238,7 @@ export function EditStashApp({
           )}
         </header>
 
-        {/* Main Workspace Grid, Live Discover, or Curated Source Hub */}
+        {/* Main Workspace Grid, Live Discover, Soundboard, Meme Maker, or Source Hub */}
         <main className="flex-1 px-3 py-4 pb-28 sm:px-4 sm:py-5 lg:px-6">
           {activeView === "discover" ? (
             <LiveDiscoverView
@@ -1135,6 +1248,17 @@ export function EditStashApp({
                   setAssets((prev) => [...added, ...prev]);
                 }
               }}
+              onShowToast={showToast}
+            />
+          ) : activeView === "soundboard" ? (
+            <SoundboardView
+              assets={assets}
+              onInspectAsset={(a) => setSelectedAssetId(a.id)}
+            />
+          ) : activeView === "meme-maker" ? (
+            <MemeMakerView
+              assets={assets}
+              onSavedAsset={(created) => setAssets((prev) => [created, ...prev])}
               onShowToast={showToast}
             />
           ) : activeView === "sources" ? (
@@ -1431,6 +1555,8 @@ export function EditStashApp({
         }}
         onOpenResourceHub={() => setActiveView("sources")}
         onOpenLiveDiscover={() => setActiveView("discover")}
+        onOpenSoundboard={() => setActiveView("soundboard")}
+        onOpenMemeMaker={() => setActiveView("meme-maker")}
         onToggleBatchMode={() => {
           setActiveView("vault");
           setSelectionMode((v) => !v);
@@ -1475,6 +1601,13 @@ export function EditStashApp({
           setAssets((prev) => prev.filter((a) => a.id !== id));
           showToast("Asset deleted from stash");
         }}
+      />
+
+      {/* Bookmarklet & Cloud Sync Modal */}
+      <StudioToolsModal
+        open={toolsModalOpen}
+        storageMode={storageMode}
+        onClose={() => setToolsModalOpen(false)}
       />
 
       {/* Toast Notification */}

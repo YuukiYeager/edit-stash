@@ -17,6 +17,8 @@ import {
   Compass,
   ExternalLink,
   Globe,
+  Disc3,
+  Wand2,
 } from "lucide-react";
 import type { StashAsset } from "@/types/asset";
 import { CATEGORY_MAP } from "@/lib/categories";
@@ -33,6 +35,8 @@ interface CommandPaletteProps {
   onOpenQuickStash: () => void;
   onOpenResourceHub: () => void;
   onOpenLiveDiscover: () => void;
+  onOpenSoundboard: () => void;
+  onOpenMemeMaker: () => void;
   onToggleBatchMode: () => void;
   onExportBackup: () => void;
 }
@@ -45,6 +49,8 @@ export function CommandPalette({
   onOpenQuickStash,
   onOpenResourceHub,
   onOpenLiveDiscover,
+  onOpenSoundboard,
+  onOpenMemeMaker,
   onToggleBatchMode,
   onExportBackup,
 }: CommandPaletteProps) {
@@ -237,6 +243,28 @@ export function CommandPalette({
           >
             <Globe className="h-3 w-3" />
             Live Discover
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenSoundboard();
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-200 hover:bg-emerald-500/25"
+          >
+            <Disc3 className="h-3 w-3" />
+            Soundboard
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenMemeMaker();
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-purple-500/30 bg-purple-500/15 px-2.5 py-1 text-[11px] font-medium text-purple-200 hover:bg-purple-500/25"
+          >
+            <Wand2 className="h-3 w-3" />
+            Meme Maker
           </button>
           <button
             type="button"
