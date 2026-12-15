@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Fingerprint,
+  ListPlus,
+  FolderOpen,
 } from "lucide-react";
 import type {
   AssetCategory,
@@ -109,9 +111,10 @@ export function QuickStashModal({
   onClose,
   onAdded,
 }: QuickStashModalProps) {
-  const [tab, setTab] = useState<"upload" | "url">("upload");
+  const [tab, setTab] = useState<"upload" | "url" | "bulk">("upload");
   const [files, setFiles] = useState<File[]>([]);
   const [dragActive, setDragActive] = useState(false);
+  const [bulkUrlsText, setBulkUrlsText] = useState("");
 
   const [category, setCategory] = useState<AssetCategory | "auto">("auto");
   const [collectionId, setCollectionId] = useState<string>(
@@ -128,6 +131,7 @@ export function QuickStashModal({
   const [error, setError] = useState<string | null>(null);
   const [duplicates, setDuplicates] = useState<DuplicateNotice[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const folderInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -145,6 +149,7 @@ export function QuickStashModal({
       setFiles([]);
       setTitle("");
       setUrlValue("");
+      setBulkUrlsText("");
       setDescription("");
       setTags("");
       setNotes("");
@@ -159,7 +164,41 @@ export function QuickStashModal({
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const handleBulkSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bulkUrlsText.trim()) {
+      setError("Paste at least one URL (one per line).");
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/assets/bulk-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: bulkUrlsText,
+          category,
+          collectionId: collectionId || null,
+          tags,
+          notes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Bulk import failed");
+      if (Array.isArray(data.created) && data.created.length > 0) {
+        onAdded(data.created);
+      }
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bulk import failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
   if (!open) return null;
@@ -271,6 +310,40 @@ export function QuickStashModal({
     }
   };
 
+  const handleBulkSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bulkUrlsText.trim()) {
+      setError("Paste at least one URL (one per line).");
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/assets/bulk-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: bulkUrlsText,
+          category,
+          collectionId: collectionId || null,
+          tags,
+          notes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Bulk import failed");
+      if (Array.isArray(data.created) && data.created.length > 0) {
+        onAdded(data.created);
+      }
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bulk import failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-4"
@@ -312,21 +385,21 @@ export function QuickStashModal({
         </div>
 
         {/* Mode Tabs */}
-        <div className="grid grid-cols-2 border-b border-white/10 bg-[#0A0C10] p-1.5">
+        <div className="grid grid-cols-3 border-b border-white/10 bg-[#0A0C10] p-1.5 gap-1">
           <button
             type="button"
             onClick={() => {
               setTab("upload");
               setError(null);
             }}
-            className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition-colors ${
+            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors ${
               tab === "upload"
                 ? "border border-white/10 bg-[#181C26] text-white shadow-sm"
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
             <Upload className="h-3.5 w-3.5 text-rose-400" />
-            Local File Upload
+            Files / Folder
           </button>
           <button
             type="button"
@@ -334,19 +407,40 @@ export function QuickStashModal({
               setTab("url");
               setError(null);
             }}
-            className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition-colors ${
+            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors ${
               tab === "url"
                 ? "border border-white/10 bg-[#181C26] text-white shadow-sm"
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
             <Link2 className="h-3.5 w-3.5 text-cyan-400" />
-            Stash External URL
+            Single URL
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab("bulk");
+              setError(null);
+            }}
+            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors ${
+              tab === "bulk"
+                ? "border border-white/10 bg-[#181C26] text-white shadow-sm"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <ListPlus className="h-3.5 w-3.5 text-emerald-400" />
+            Bulk URLs
           </button>
         </div>
 
         <form
-          onSubmit={tab === "upload" ? handleUploadSubmit : handleUrlSubmit}
+          onSubmit={
+            tab === "upload"
+              ? handleUploadSubmit
+              : tab === "url"
+                ? handleUrlSubmit
+                : handleBulkSubmit
+          }
           className="flex max-h-[75vh] flex-col gap-4 overflow-y-auto p-4 sm:p-5"
         >
           {error && (
@@ -422,10 +516,44 @@ export function QuickStashModal({
                     MP4 · MOV · WEBM · WAV · MP3 · PNG · GIF · SVG · CUBE · TTF · WOFF2
                   </p>
                 </div>
+                <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      fileInputRef.current?.click();
+                    }}
+                    className="cursor-pointer rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15"
+                  >
+                    Choose Files
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      folderInputRef.current?.click();
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/15 px-3 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-500/25"
+                  >
+                    <FolderOpen className="h-3.5 w-3.5" />
+                    Import Entire Folder
+                  </button>
+                </div>
                 <input
                   ref={fileInputRef}
                   type="file"
                   multiple
+                  onChange={(e) => {
+                    if (e.target.files) appendFiles(e.target.files);
+                    e.target.value = "";
+                  }}
+                  className="hidden"
+                />
+                <input
+                  ref={folderInputRef}
+                  type="file"
+                  multiple
+                  {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
                   onChange={(e) => {
                     if (e.target.files) appendFiles(e.target.files);
                     e.target.value = "";
@@ -438,7 +566,41 @@ export function QuickStashModal({
                 <div className="max-h-36 space-y-1.5 overflow-y-auto rounded-xl border border-white/10 bg-[#0A0C11] p-2.5">
                   {files.map((f, idx) => {
                     const guessed = detectCategoryFromFile(f.name, f.type);
-                    return (
+                    const handleBulkSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bulkUrlsText.trim()) {
+      setError("Paste at least one URL (one per line).");
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/assets/bulk-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: bulkUrlsText,
+          category,
+          collectionId: collectionId || null,
+          tags,
+          notes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Bulk import failed");
+      if (Array.isArray(data.created) && data.created.length > 0) {
+        onAdded(data.created);
+      }
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bulk import failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
                       <div
                         key={`${f.name}-${idx}`}
                         className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.04] px-2.5 py-1.5 text-xs"
@@ -486,11 +648,11 @@ export function QuickStashModal({
                 </label>
               )}
             </div>
-          ) : (
+          ) : tab === "url" ? (
             <div className="flex flex-col gap-3">
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-slate-300">
-                  Asset URL (YouTube, Google Fonts, MP4/WAV/PNG/GIF/Meme link)
+                  Asset URL (YouTube, Google Fonts, Fontshare, MP4/WAV/PNG/GIF/Meme link)
                 </span>
                 <input
                   type="url"
@@ -528,6 +690,25 @@ export function QuickStashModal({
                   />
                 </label>
               </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-slate-300">
+                  Paste up to 50 URLs (one URL per line — YouTube, Fontshare, Google Fonts, PNG/GIF/MP4/WAV)
+                </span>
+                <textarea
+                  rows={6}
+                  required
+                  value={bulkUrlsText}
+                  onChange={(e) => setBulkUrlsText(e.target.value)}
+                  placeholder={"https://www.youtube.com/watch?v=...\nhttps://www.fontshare.com/fonts/clash-display\nhttps://i.imgflip.com/30b1gx.jpg"}
+                  className="rounded-lg border border-white/10 bg-[#07080B] p-3 font-mono text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+              </label>
+              <p className="font-mono text-[11px] text-slate-400">
+                Auto-detects category per URL &amp; automatically skips URLs already in your Vault.
+              </p>
             </div>
           )}
 
@@ -617,7 +798,9 @@ export function QuickStashModal({
                 ? "Stashing..."
                 : tab === "upload"
                   ? `Stash ${files.length > 0 ? `${files.length} File${files.length > 1 ? "s" : ""}` : "Files"}`
-                  : "Save URL to Stash"}
+                  : tab === "bulk"
+                    ? "Bulk Import URLs"
+                    : "Save URL to Stash"}
             </button>
           </div>
         </form>

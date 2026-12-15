@@ -144,11 +144,50 @@ export function parseGoogleFontFamily(urlStr: string): string | null {
   return null;
 }
 
+export function parseFontshareFamily(
+  urlStr: string
+): { family: string; slug: string; cssUrl: string } | null {
+  try {
+    const u = new URL(urlStr);
+    if (u.hostname.includes("api.fontshare.com")) {
+      const fParam = u.searchParams.get("f[]") || u.searchParams.get("f");
+      if (fParam) {
+        const slug = fParam.split("@")[0].trim().toLowerCase();
+        const family = slug
+          .split("-")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ");
+        return { family, slug, cssUrl: urlStr };
+      }
+    }
+    if (u.hostname.includes("fontshare.com")) {
+      const match = u.pathname.match(/\/fonts\/([a-z0-9-]+)/i);
+      if (match) {
+        const slug = match[1].toLowerCase();
+        const family = slug
+          .split("-")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ");
+        return {
+          family,
+          slug,
+          cssUrl: `https://api.fontshare.com/v2/css?f[]=${slug}@400,600,700&display=swap`,
+        };
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function inferCategoryFromUrl(urlStr: string): AssetCategory {
   const yt = parseYouTubeId(urlStr);
   if (yt) return "broll";
   const gf = parseGoogleFontFamily(urlStr);
   if (gf) return "font";
+  const fsFont = parseFontshareFamily(urlStr);
+  if (fsFont) return "font";
   try {
     const u = new URL(urlStr);
     return detectCategoryFromFile(u.pathname);

@@ -16,6 +16,7 @@ import {
   Volume2,
   Compass,
   ExternalLink,
+  Globe,
 } from "lucide-react";
 import type { StashAsset } from "@/types/asset";
 import { CATEGORY_MAP } from "@/lib/categories";
@@ -31,6 +32,7 @@ interface CommandPaletteProps {
   onSelectAsset: (asset: StashAsset) => void;
   onOpenQuickStash: () => void;
   onOpenResourceHub: () => void;
+  onOpenLiveDiscover: () => void;
   onToggleBatchMode: () => void;
   onExportBackup: () => void;
 }
@@ -42,6 +44,7 @@ export function CommandPalette({
   onSelectAsset,
   onOpenQuickStash,
   onOpenResourceHub,
+  onOpenLiveDiscover,
   onToggleBatchMode,
   onExportBackup,
 }: CommandPaletteProps) {
@@ -223,6 +226,17 @@ export function CommandPalette({
           >
             <Plus className="h-3 w-3" />
             Quick Stash
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenLiveDiscover();
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/15 px-2.5 py-1 text-[11px] font-medium text-cyan-200 hover:bg-cyan-500/25"
+          >
+            <Globe className="h-3 w-3" />
+            Live Discover
           </button>
           <button
             type="button"

@@ -29,6 +29,7 @@ import {
   Download,
   Cloud,
   Compass,
+  Globe,
 } from "lucide-react";
 import type {
   AssetCategory,
@@ -44,6 +45,7 @@ import { AssetInspector } from "./AssetInspector";
 import { CommandPalette } from "./CommandPalette";
 import { BrandLogo } from "./BrandLogo";
 import { ResourceHubView } from "./ResourceHubView";
+import { LiveDiscoverView } from "./LiveDiscoverView";
 
 interface EditStashAppProps {
   initialAssets: StashAsset[];
@@ -85,7 +87,9 @@ export function EditStashApp({
     useState<StashCollection[]>(initialCollections);
 
   // Filters & view state
-  const [activeView, setActiveView] = useState<"vault" | "sources">("vault");
+  const [activeView, setActiveView] = useState<"vault" | "discover" | "sources">(
+    "vault"
+  );
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<AssetCategory | "all">(
     "all"
@@ -630,6 +634,27 @@ export function EditStashApp({
           <button
             type="button"
             onClick={() => {
+              setActiveView("discover");
+              setMobileMenuOpen(false);
+            }}
+            className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+              activeView === "discover"
+                ? "border border-cyan-500/40 bg-cyan-500/15 text-cyan-100"
+                : "text-slate-300 hover:bg-white/[0.04] hover:text-white"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <Globe className="h-4 w-4 text-cyan-400" />
+              Live Discover
+            </span>
+            <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-cyan-300">
+              140+
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               setActiveView("sources");
               setMobileMenuOpen(false);
             }}
@@ -923,6 +948,22 @@ export function EditStashApp({
               <button
                 type="button"
                 onClick={() =>
+                  setActiveView((v) => (v === "discover" ? "vault" : "discover"))
+                }
+                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors ${
+                  activeView === "discover"
+                    ? "border-cyan-400/50 bg-cyan-500/20 text-cyan-200"
+                    : "border-white/[0.09] bg-[#11141C] text-slate-300 hover:bg-white/10 hover:text-white"
+                }`}
+                title="Live Discover: Imgflip 100+ Memes, Fontshare, Kevin MacLeod, Pexels & GIPHY"
+              >
+                <Globe className="h-3.5 w-3.5 text-cyan-400" />
+                <span className="hidden sm:inline">Discover</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
                   setActiveView((v) => (v === "sources" ? "vault" : "sources"))
                 }
                 className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors ${
@@ -1084,9 +1125,19 @@ export function EditStashApp({
           )}
         </header>
 
-        {/* Main Workspace Grid or Curated Source Hub */}
+        {/* Main Workspace Grid, Live Discover, or Curated Source Hub */}
         <main className="flex-1 px-3 py-4 pb-28 sm:px-4 sm:py-5 lg:px-6">
-          {activeView === "sources" ? (
+          {activeView === "discover" ? (
+            <LiveDiscoverView
+              existingAssets={assets}
+              onImportedAssets={(added) => {
+                if (added.length > 0) {
+                  setAssets((prev) => [...added, ...prev]);
+                }
+              }}
+              onShowToast={showToast}
+            />
+          ) : activeView === "sources" ? (
             <ResourceHubView
               onOpenAssetById={(id) => {
                 setSelectedAssetId(id);
@@ -1379,6 +1430,7 @@ export function EditStashApp({
           setQuickStashOpen(true);
         }}
         onOpenResourceHub={() => setActiveView("sources")}
+        onOpenLiveDiscover={() => setActiveView("discover")}
         onToggleBatchMode={() => {
           setActiveView("vault");
           setSelectionMode((v) => !v);

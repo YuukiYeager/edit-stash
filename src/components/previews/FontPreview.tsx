@@ -38,10 +38,11 @@ export function FontPreview({ asset, mode, sampleText }: FontPreviewProps) {
     let cancelled = false;
 
     async function load() {
-      // Case 1: Google Fonts CSS stylesheet
+      // Case 1: Google Fonts or Fontshare CSS stylesheet
       if (
         asset.meta.googleFontUrl ||
-        asset.mediaUrl.includes("fonts.googleapis.com")
+        asset.mediaUrl.includes("fonts.googleapis.com") ||
+        asset.mediaUrl.includes("api.fontshare.com")
       ) {
         const href = asset.meta.googleFontUrl || asset.mediaUrl;
         const existing = document.querySelector(`link[href="${href}"]`);

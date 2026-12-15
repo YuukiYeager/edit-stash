@@ -6,7 +6,7 @@ import type {
   StashDatabase,
 } from "@/types/asset";
 
-export const CURRENT_DB_VERSION = 3;
+export const CURRENT_DB_VERSION = 4;
 
 export function createSeedCatalog(): StashDatabase {
   const now = new Date().toISOString();
@@ -316,6 +316,52 @@ export function createSeedCatalog(): StashDatabase {
   addFont("demo-font-blackops", "Black Ops One", "Black Ops One Tactical Stencil", "", ["military", "stencil", "gaming", "action"], "col-vfx-hud", "Heavy military stencil display typeface for action & FPS montages.", "Pair with Tactical Target HUD overlay.", false, 5);
   addFont("demo-font-rubikglitch", "Rubik Glitch", "Rubik Glitch Cyber Distortion", "", ["glitch", "cyber", "horror", "vfx"], "col-vfx-hud", "Pre-glitched distorted display font for sudden plot twists.", "Flash over RGB Glitch Bars & Digital Glitch Burst SFX.", false, 5);
   addFont("demo-font-silkscreen", "Silkscreen", "Silkscreen Crisp Pixel UI", "400;700", ["pixel", "retro", "8bit", "ui"], "col-meme-vault", "Ultra-legible retro pixel font for tiny HUD subtitles & game edits.", "Sharp even at small 14–18px caption sizes.", false, 4);
+
+  // Top 10 Commercial-Free Fontshare Pro Fonts directly in Vault
+  const addFontshareVault = (
+    slug: string,
+    family: string,
+    weights: string,
+    tags: string[],
+    desc: string,
+    notes: string,
+    fav = false
+  ) => {
+    const cssUrl = `https://api.fontshare.com/v2/css?f[]=${slug}@${weights}&display=swap`;
+    assets.push({
+      id: `demo-fontshare-${slug}`,
+      title: `${family} (Fontshare Free)`,
+      description: desc,
+      category: "font",
+      source: "url",
+      fileName: `${family} (Fontshare)`,
+      mimeType: "font/woff2",
+      mediaUrl: cssUrl,
+      externalUrl: `https://www.fontshare.com/fonts/${slug}`,
+      tags: [...tags, "fontshare", "commercial-free"],
+      collectionId: "col-type-pack",
+      favorite: fav,
+      rating: 5,
+      notes,
+      meta: {
+        fontFamily: family,
+        googleFontUrl: cssUrl,
+      },
+      createdAt: now,
+      updatedAt: now,
+    });
+  };
+
+  addFontshareVault("clash-display", "Clash Display", "500,600,700", ["display", "tech", "thumbnail"], "Modern neo-grotesque display favorite for tech thumbnails & kinetic intros.", "100% free for commercial use via Fontshare.", true);
+  addFontshareVault("satoshi", "Satoshi", "500,700,900", ["sans", "clean", "subtitle"], "Ultra-sharp geometric sans for crisp captions, UI overlays & explainers.", "100% commercial-free via Fontshare.", true);
+  addFontshareVault("cabinet-grotesk", "Cabinet Grotesk", "500,700,800", ["editorial", "headline", "bold"], "Bold editorial display face for video essays & poster titles.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("general-sans", "General Sans", "500,600,700", ["clean", "lower-third", "sans"], "Rational clean sans-serif ideal for lower thirds & broadcast text.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("switzer", "Switzer", "500,700,800", ["swiss", "minimal", "essay"], "Swiss neo-grotesque for minimalist documentary & branding edits.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("chillax", "Chillax", "500,600,700", ["vlog", "rounded", "aesthetic"], "Relaxed rounded geometric display for lifestyle & travel vlogs.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("boska", "Boska", "500,700,900", ["serif", "cinema", "luxury"], "High-contrast cinematic serif for fashion & luxury travel reels.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("array", "Array", "600,700", ["pixel", "led", "cyber", "hud"], "Dot-matrix LED retro display font for cyber HUDs & scoreboards.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("pally", "Pally", "500,700", ["cartoon", "comic", "meme"], "Chunky playful rounded display for comedy memes & Shorts captions.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("technor", "Technor", "600,700,900", ["scifi", "gaming", "wide"], "Wide electronic sci-fi display for esports & futuristic intros.", "100% commercial-free via Fontshare.", false);
 
   // ================= 12 3D LUTs (.cube) =================
   addLut("demo-lut-teal-orange", "Teal & Orange Cinema", "teal-orange-cinema.cube", ["cinema", "blockbuster", "teal-orange", "rec709"], ["#0D9488", "#F59E0B", "#0F172A"], "Classic blockbuster grade pushing shadows teal & skin warm amber.", "Best at 65-80% intensity on Rec.709 footage.", true, 5);

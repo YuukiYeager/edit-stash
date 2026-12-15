@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import {
   inferCategoryFromUrl,
   inferMimeFromFilename,
+  parseFontshareFamily,
   parseGoogleFontFamily,
   parseYouTubeId,
   readDatabase,
@@ -48,6 +49,7 @@ export async function POST(request: NextRequest) {
 
     const ytId = parseYouTubeId(rawUrl);
     const googleFont = parseGoogleFontFamily(rawUrl);
+    const fontshare = parseFontshareFamily(rawUrl);
 
     const category: AssetCategory =
       body.category && body.category !== "auto"
@@ -68,6 +70,11 @@ export async function POST(request: NextRequest) {
       meta.embedId = ytId;
       thumbnailUrl = thumbnailUrl || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
       mimeType = "video/youtube";
+    } else if (fontshare) {
+      meta.fontFamily = fontshare.family;
+      meta.googleFontUrl = fontshare.cssUrl;
+      mediaUrl = fontshare.cssUrl;
+      mimeType = "font/woff2";
     } else if (googleFont) {
       meta.fontFamily = googleFont;
       const cssUrl = rawUrl.includes("fonts.googleapis.com")
@@ -80,12 +87,14 @@ export async function POST(request: NextRequest) {
       meta.embedProvider = "direct";
     }
 
-    const defaultTitle = googleFont
-      ? `${googleFont} Font`
-      : ytId
-        ? `YouTube Clip (${ytId})`
-        : decodedName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ") ||
-          parsedUrl.hostname;
+    const defaultTitle = fontshare
+      ? `${fontshare.family} (Fontshare)`
+      : googleFont
+        ? `${googleFont} Font`
+        : ytId
+          ? `YouTube Clip (${ytId})`
+          : decodedName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ") ||
+            parsedUrl.hostname;
 
     const tagsArray = Array.isArray(body.tags)
       ? body.tags.map((t) => t.trim().toLowerCase()).filter(Boolean)
@@ -113,7 +122,11 @@ export async function POST(request: NextRequest) {
         body.description?.trim() || `Stashed from ${parsedUrl.hostname}`,
       category,
       source: "url",
-      fileName: googleFont ? `${googleFont} (Google Fonts)` : decodedName,
+      fileName: fontshare
+        ? `${fontshare.family} (Fontshare)`
+        : googleFont
+          ? `${googleFont} (Google Fonts)`
+          : decodedName,
       mimeType,
       mediaUrl,
       externalUrl: rawUrl,
