@@ -387,6 +387,158 @@ synth("oof-retro-hit.wav", 0.38, (t, u, _i, rng, s) => {
   return Math.tanh((body + pop) * env * 1.45);
 }, 30);
 
+// 16 Additional Foley, VFX, Cinema & Transition SFX (BBC / SoundJay / Freesound / FootageCrate style)
+synth("explosion-at-camera.wav", 2.3, (t, _u, _i, rng, s) => {
+  const subF = 30 + 110 * Math.exp(-t * 6);
+  s.phase += (2 * Math.PI * subF) / SR;
+  const blast = Math.sin(s.phase) * Math.exp(-t * 1.8) * 0.95;
+  const raw = rng();
+  s.lp += (0.04 + 0.35 * Math.exp(-t * 2.5)) * (raw - s.lp);
+  const crackle = Math.abs(raw) > 0.985 ? raw * 0.6 * Math.exp(-t * 2.2) : 0;
+  const rumble = s.lp * Math.exp(-t * 1.5) * 1.3;
+  const env = t < 0.005 ? t / 0.005 : 1;
+  return Math.tanh((blast + rumble + crackle) * 1.55) * env;
+}, 31);
+
+synth("thunder-crack-storm.wav", 2.5, (t, _u, _i, rng, s) => {
+  const raw = rng();
+  const crack = raw * Math.exp(-t * 18) * 1.2;
+  s.lp += 0.045 * (raw - s.lp);
+  const roll = s.lp * (0.7 + 0.3 * Math.sin(t * 7)) * Math.exp(-Math.max(0, t - 0.15) * 1.15) * 1.6;
+  return Math.tanh(crack + roll);
+}, 32);
+
+synth("glass-shatter-break.wav", 1.1, (t, _u, _i, rng) => {
+  const shards = [2800, 3950, 5120, 6400, 7850];
+  let ting = 0;
+  for (let k = 0; k < shards.length; k++) {
+    const dt = t - k * 0.035;
+    if (dt >= 0) ting += Math.sin(2 * Math.PI * shards[k] * dt) * Math.exp(-dt * (12 + k * 3)) * 0.25;
+  }
+  const burst = rng() * Math.exp(-t * 9) * 0.75;
+  const tinkle = Math.abs(rng()) > 0.97 ? rng() * Math.exp(-t * 3.5) * 0.5 : 0;
+  return Math.tanh((ting + burst + tinkle) * 1.5);
+}, 33);
+
+synth("door-slam-heavy.wav", 0.55, (t, _u, _i, rng, s) => {
+  const thud = Math.sin(2 * Math.PI * (75 * Math.exp(-t * 12) + 42) * t) * Math.exp(-t * 11) * 1.1;
+  s.lp += 0.18 * (rng() - s.lp);
+  const wood = s.lp * Math.exp(-t * 16) * 0.9;
+  const latch = Math.sin(2 * Math.PI * 1450 * t) * Math.exp(-t * 85) * 0.4;
+  return Math.tanh((thud + wood + latch) * 1.45);
+}, 34);
+
+synth("laser-scifi-zap.wav", 0.45, (t, u, _i, _rng, s) => {
+  const freq = 2600 * Math.pow(0.06, u) + 120;
+  s.phase += (2 * Math.PI * freq) / SR;
+  const sq = Math.sin(s.phase) * 0.65 + (Math.sin(s.phase * 2) > 0 ? 0.25 : -0.25);
+  const env = (t < 0.004 ? t / 0.004 : 1) * Math.exp(-t * 6.5);
+  return Math.tanh(sq * env * 1.35);
+}, 35);
+
+synth("siren-police-alert.wav", 1.8, (t, u) => {
+  const lfo = 0.5 + 0.5 * Math.sin(2 * Math.PI * 1.65 * t - Math.PI / 2);
+  const freq = 620 + lfo * 520;
+  const sig = Math.sin(2 * Math.PI * freq * t) * 0.65 + Math.sin(2 * Math.PI * freq * 2 * t) * 0.22;
+  const env = (t < 0.04 ? t / 0.04 : 1) * (u > 0.92 ? (1 - u) / 0.08 : 1);
+  return Math.tanh(sig * 1.25) * env * 0.8;
+}, 36);
+
+synth("applause-crowd-cheer.wav", 2.2, (t, u, _i, rng, s) => {
+  const r = rng();
+  s.lp += 0.28 * (r - s.lp);
+  const hp = s.lp - s.prev * 0.75;
+  s.prev = s.lp;
+  const clapMod = 0.55 + 0.45 * Math.sin(2 * Math.PI * 11 * t) * Math.sin(2 * Math.PI * 7.3 * t);
+  const fade = (t < 0.18 ? t / 0.18 : 1) * (u > 0.72 ? (1 - u) / 0.28 : 1);
+  return Math.tanh(hp * clapMod * 2.1) * fade;
+}, 37);
+
+synth("cash-register-kaching.wav", 1.05, (t, _u, _i, rng) => {
+  const drawer = t < 0.14 ? rng() * Math.exp(-t * 25) * 0.65 + Math.sin(2 * Math.PI * 420 * t) * Math.exp(-t * 35) * 0.35 : 0;
+  const dt = Math.max(0, t - 0.13);
+  const bell = t >= 0.13
+    ? (Math.sin(2 * Math.PI * 2217 * dt) * 0.55 + Math.sin(2 * Math.PI * 4434 * dt) * 0.3 + Math.sin(2 * Math.PI * 3322 * dt) * 0.2) * Math.exp(-dt * 4.5)
+    : 0;
+  return Math.tanh((drawer + bell) * 1.3);
+}, 38);
+
+synth("phone-vibrate-buzz.wav", 1.15, (t) => {
+  const pulse = (t > 0.04 && t < 0.38) || (t > 0.54 && t < 0.92) ? 1 : 0;
+  const buzz = Math.sin(2 * Math.PI * 135 * t) * 0.6 + Math.sin(2 * Math.PI * 270 * t) * 0.35 + Math.sin(2 * Math.PI * 405 * t) * 0.15;
+  return Math.tanh(buzz * 1.2) * pulse * 0.75;
+}, 39);
+
+synth("paper-rip-tear.wav", 0.62, (t, u, _i, rng, s) => {
+  const r = rng();
+  s.lp += 0.42 * (r - s.lp);
+  const hp = s.lp - s.prev * 0.85;
+  s.prev = s.lp;
+  const grain = 0.5 + 0.5 * Math.sin(2 * Math.PI * (38 + u * 25) * t);
+  const env = Math.sin(Math.PI * Math.pow(u, 0.75));
+  return Math.tanh(hp * grain * 2.4) * env;
+}, 40);
+
+synth("reverse-cymbal-swell.wav", 1.85, (t, u, _i, rng, s) => {
+  const r = rng();
+  s.lp += (0.15 + u * 0.55) * (r - s.lp);
+  const shimmer = Math.sin(2 * Math.PI * 4820 * t) * 0.12 + Math.sin(2 * Math.PI * 6310 * t) * 0.1;
+  const env = Math.pow(u, 2.8) * (u > 0.97 ? (1 - u) / 0.03 : 1);
+  return Math.tanh((s.lp * 1.4 + shimmer) * env * 1.6);
+}, 41);
+
+synth("bass-drop-ncs-sub.wav", 1.75, (t, _u, _i, _rng, s) => {
+  const freq = 36 + 80 * Math.exp(-t * 9);
+  s.phase += (2 * Math.PI * freq) / SR;
+  const kick = Math.sin(2 * Math.PI * (190 * Math.exp(-t * 45) + 48) * t) * Math.exp(-t * 14) * 0.8;
+  const sub = Math.sin(s.phase) * Math.exp(-t * 1.7) * 0.9;
+  const sidechain = t < 0.08 ? 0.5 : 1;
+  return Math.tanh((kick + sub * sidechain) * 1.45);
+}, 42);
+
+synth("sword-unsheathe-ring.wav", 0.95, (t, u, _i, rng, s) => {
+  const sweep = 1800 + 2400 * Math.pow(u, 0.5) * Math.exp(-t * 1.5);
+  s.phase += (2 * Math.PI * sweep) / SR;
+  const ring = Math.sin(s.phase) * 0.4 + Math.sin(2 * Math.PI * 3120 * t) * 0.3 + Math.sin(2 * Math.PI * 4680 * t) * 0.22;
+  const scrape = rng() * 0.25 * Math.exp(-t * 5);
+  const env = (t < 0.02 ? t / 0.02 : 1) * Math.exp(-t * 3.4);
+  return Math.tanh((ring + scrape) * env * 1.35);
+}, 43);
+
+synth("magic-sparkle-wand.wav", 1.15, (t) => {
+  const notes = [1046.5, 1318.5, 1568, 2093, 2637, 3136];
+  let out = 0;
+  for (let i = 0; i < notes.length; i++) {
+    const dt = t - i * 0.085;
+    if (dt >= 0) {
+      out += Math.sin(2 * Math.PI * notes[i] * dt) * Math.exp(-dt * 5.8) * 0.38;
+    }
+  }
+  return Math.tanh(out * 1.2);
+}, 44);
+
+synth("footsteps-concrete-walk.wav", 1.55, (t, _u, _i, rng, s) => {
+  const steps = [0.05, 0.42, 0.78, 1.15];
+  let out = 0;
+  const r = rng();
+  s.lp += 0.22 * (r - s.lp);
+  for (const st of steps) {
+    const dt = t - st;
+    if (dt >= 0 && dt < 0.14) {
+      out += (s.lp * 0.9 + Math.sin(2 * Math.PI * 125 * dt) * 0.5) * Math.exp(-dt * 42);
+    }
+  }
+  return Math.tanh(out * 1.7);
+}, 45);
+
+synth("radio-static-tuning.wav", 0.85, (t, u, _i, rng, s) => {
+  const r = rng();
+  const whistle = Math.sin(2 * Math.PI * (900 + Math.sin(u * Math.PI * 4) * 700) * t) * 0.25;
+  s.lp += 0.32 * (r - s.lp);
+  const env = (t < 0.02 ? t / 0.02 : 1) * (u > 0.9 ? (1 - u) / 0.1 : 1);
+  return Math.tanh((s.lp * 1.1 + whistle) * env * 1.25);
+}, 46);
+
 // ---- 2. 12 .cube 3D LUTs (9x9x9 Adobe spec) ----
 function writeCubeLut(filePath, title, size, transformFn) {
   const lines = [
@@ -487,6 +639,44 @@ writeCubeLut(path.join(outDir, "bleach-bypass-action.cube"), "Bleach Bypass Acti
   const ng = lum * 0.52 + g * 0.48;
   const nb = lum * 0.52 + b * 0.48;
   return [sCurve(nr, 0.65), sCurve(ng, 0.65), sCurve(nb, 0.65)];
+});
+
+// 8 Additional Pro 3D LUTs (total 20 .cube files)
+writeCubeLut(path.join(outDir, "ncs-neon-edm.cube"), "NCS Neon EDM Festival", 9, (r, g, b) => {
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  return [sCurve(r, 0.5) + lum * 0.12, sCurve(g, 0.3) * 0.94, sCurve(b, 0.55) + (1 - lum) * 0.18 + lum * 0.12];
+});
+
+writeCubeLut(path.join(outDir, "tokyo-night-drift.cube"), "Tokyo Night Drift", 9, (r, g, b) => {
+  const lum = 0.3 * r + 0.59 * g + 0.11 * b;
+  const sh = Math.pow(1 - lum, 1.5);
+  return [sCurve(r, 0.4) + Math.pow(lum, 1.6) * 0.2 - sh * 0.06, sCurve(g, 0.35) + sh * 0.05, sCurve(b, 0.45) + sh * 0.22];
+});
+
+writeCubeLut(path.join(outDir, "warm-documentary-doc.cube"), "Warm Documentary Rec709", 9, (r, g, b) => {
+  return [sCurve(r, 0.18) * 1.04 + 0.015, sCurve(g, 0.18) * 1.01 + 0.01, sCurve(b, 0.18) * 0.95 + 0.01];
+});
+
+writeCubeLut(path.join(outDir, "desert-dune-cinema.cube"), "Desert Dune Blockbuster", 9, (r, g, b) => {
+  return [sCurve(r, 0.32) * 1.12 + 0.03, sCurve(g, 0.28) * 0.98 + 0.01, sCurve(b, 0.25) * 0.76];
+});
+
+writeCubeLut(path.join(outDir, "autumn-orange-foliage.cube"), "Autumn Copper Foliage", 9, (r, g, b) => {
+  return [sCurve(r, 0.3) * 1.1 + g * 0.08, sCurve(g, 0.28) * 0.92, sCurve(b, 0.3) * 0.84];
+});
+
+writeCubeLut(path.join(outDir, "teal-shadows-matte.cube"), "YouTube Studio Teal Matte", 9, (r, g, b) => {
+  const lift = 0.04;
+  return [lift + sCurve(r, 0.22) * 0.92, lift + 0.01 + sCurve(g, 0.22) * 0.97, lift + 0.02 + sCurve(b, 0.22) * 1.02];
+});
+
+writeCubeLut(path.join(outDir, "sepia-flashback-1920.cube"), "Sepia Flashback 1920", 9, (r, g, b) => {
+  const lum = 0.33 * r + 0.55 * g + 0.12 * b;
+  return [Math.min(1, lum * 1.14 + 0.05), Math.min(1, lum * 0.95 + 0.02), Math.min(1, lum * 0.72)];
+});
+
+writeCubeLut(path.join(outDir, "infrared-surreal-pop.cube"), "Infrared Surreal Music Video", 9, (r, g, b) => {
+  return [sCurve(g * 0.65 + r * 0.45, 0.4), sCurve(r * 0.25 + b * 0.35, 0.35), sCurve(b * 0.9 + r * 0.25, 0.4)];
 });
 
 // ---- 3. 12 Alpha Overlays & VFX SVGs ----
@@ -655,6 +845,108 @@ writeSvg("cinema-soft-vignette.svg", `<svg xmlns="http://www.w3.org/2000/svg" vi
 writeSvg("polaroid-frame-matte.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1080">
   <path fill="#F8FAFC" fill-rule="evenodd" d="M60 40 H840 V1040 H60 Z M115 95 V835 H785 V95 Z"/>
   <text x="120" y="955" fill="#334155" font-family="Georgia, serif" font-style="italic" font-size="42">Memory Frame · Edit Stash</text>
+</svg>`);
+
+// 10 Additional VFX, Audio Spectrum, Transitions & Streamer Overlays
+writeSvg("audio-spectrum-neon-bars.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420">
+  <defs><linearGradient id="spec" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#06B6D4"/><stop offset="55%" stop-color="#A855F7"/><stop offset="100%" stop-color="#F43F5E"/></linearGradient></defs>
+  <g fill="url(#spec)">
+    <rect x="80" y="250" width="28" height="120" rx="8"/><rect x="126" y="180" width="28" height="190" rx="8"/>
+    <rect x="172" y="110" width="28" height="260" rx="8"/><rect x="218" y="210" width="28" height="160" rx="8"/>
+    <rect x="264" y="80" width="28" height="290" rx="8"/><rect x="310" y="150" width="28" height="220" rx="8"/>
+    <rect x="356" y="45" width="28" height="325" rx="8"/><rect x="402" y="120" width="28" height="250" rx="8"/>
+    <rect x="448" y="190" width="28" height="180" rx="8"/><rect x="494" y="90" width="28" height="280" rx="8"/>
+    <rect x="540" y="35" width="28" height="335" rx="8"/><rect x="586" y="140" width="28" height="230" rx="8"/>
+    <rect x="632" y="70" width="28" height="300" rx="8"/><rect x="678" y="160" width="28" height="210" rx="8"/>
+    <rect x="724" y="20" width="28" height="350" rx="8"/><rect x="770" y="65" width="28" height="305" rx="8"/>
+    <rect x="816" y="130" width="28" height="240" rx="8"/><rect x="862" y="40" width="28" height="330" rx="8"/>
+    <rect x="908" y="110" width="28" height="260" rx="8"/><rect x="954" y="175" width="28" height="195" rx="8"/>
+    <rect x="1000" y="85" width="28" height="285" rx="8"/><rect x="1046" y="150" width="28" height="220" rx="8"/>
+    <rect x="1092" y="55" width="28" height="315" rx="8"/><rect x="1138" y="135" width="28" height="235" rx="8"/>
+    <rect x="1184" y="200" width="28" height="170" rx="8"/><rect x="1230" y="100" width="28" height="270" rx="8"/>
+    <rect x="1276" y="165" width="28" height="205" rx="8"/><rect x="1322" y="220" width="28" height="150" rx="8"/>
+    <rect x="1368" y="145" width="28" height="225" rx="8"/><rect x="1414" y="240" width="28" height="130" rx="8"/>
+    <rect x="1460" y="280" width="28" height="90" rx="8"/>
+  </g>
+</svg>`);
+
+writeSvg("audio-spectrum-circular.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" fill="none">
+  <defs><linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22D3EE"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#F43F5E"/></linearGradient></defs>
+  <circle cx="450" cy="450" r="240" stroke="url(#ring)" stroke-width="10"/>
+  <circle cx="450" cy="450" r="285" stroke="url(#ring)" stroke-width="18" stroke-dasharray="14 14" stroke-opacity="0.85"/>
+  <circle cx="450" cy="450" r="330" stroke="#38BDF8" stroke-width="8" stroke-dasharray="6 22" stroke-opacity="0.55"/>
+  <text x="450" y="468" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="68" font-weight="900" letter-spacing="10">AUDIO</text>
+</svg>`);
+
+writeSvg("explosion-flash-burst.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+  <defs>
+    <radialGradient id="exp1" cx="50%" cy="50%" r="48%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="22%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#F97316" stop-opacity="0.9"/><stop offset="78%" stop-color="#DC2626" stop-opacity="0.45"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="600" cy="450" r="410" fill="url(#exp1)"/>
+  <g stroke="#FEF08A" stroke-width="8" stroke-linecap="round" stroke-opacity="0.75">
+    <line x1="600" y1="450" x2="210" y2="180"/><line x1="600" y1="450" x2="980" y2="190"/>
+    <line x1="600" y1="450" x2="180" y2="710"/><line x1="600" y1="450" x2="1030" y2="700"/>
+    <line x1="600" y1="450" x2="600" y2="60"/><line x1="600" y1="450" x2="600" y2="840"/>
+  </g>
+</svg>`);
+
+writeSvg("paper-rip-transition-edge.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <path d="M0 0 H815 L775 75 L825 160 L765 250 L835 340 L770 435 L845 530 L780 620 L830 715 L775 810 L820 900 H0 Z" fill="#F1E8D8"/>
+  <path d="M815 0 L775 75 L825 160 L765 250 L835 340 L770 435 L845 530 L780 620 L830 715 L775 810 L820 900" fill="none" stroke="#FFFFFF" stroke-width="14"/>
+</svg>`);
+
+writeSvg("countdown-321-intro.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <circle cx="800" cy="450" r="300" stroke="#F8FAFC" stroke-width="8" stroke-opacity="0.85"/>
+  <circle cx="800" cy="450" r="245" stroke="#F8FAFC" stroke-width="3" stroke-dasharray="16 12" stroke-opacity="0.5"/>
+  <line x1="800" y1="70" x2="800" y2="830" stroke="#F8FAFC" stroke-width="3" stroke-opacity="0.4"/>
+  <line x1="360" y1="450" x2="1240" y2="450" stroke="#F8FAFC" stroke-width="3" stroke-opacity="0.4"/>
+  <text x="800" y="545" text-anchor="middle" fill="#F8FAFC" font-family="monospace" font-size="310" font-weight="900">3</text>
+</svg>`);
+
+writeSvg("facecam-neon-frame.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs><linearGradient id="fc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#06B6D4"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#E11D48"/></linearGradient></defs>
+  <rect x="44" y="44" width="1512" height="812" rx="34" stroke="url(#fc)" stroke-width="18"/>
+  <rect x="68" y="68" width="1464" height="764" rx="22" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="3"/>
+  <rect x="110" y="810" width="380" height="58" rx="14" fill="#0F172A" stroke="url(#fc)" stroke-width="4"/>
+  <text x="300" y="849" text-anchor="middle" fill="#F8FAFC" font-family="monospace" font-size="28" font-weight="800" letter-spacing="4">LIVE STREAM CAM</text>
+</svg>`);
+
+writeSvg("lightning-bolt-vfx.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" fill="none">
+  <path d="M510 30 L340 430 L485 450 L290 840 L450 855 L320 1170" stroke="#38BDF8" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45"/>
+  <path d="M510 30 L340 430 L485 450 L290 840 L450 855 L320 1170" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M390 440 L210 590 M360 760 L580 940" stroke="#67E8F9" stroke-width="10" stroke-linecap="round"/>
+</svg>`);
+
+writeSvg("fire-sparks-embers.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <g fill="#FB923C">
+    <ellipse cx="180" cy="740" rx="16" ry="6" transform="rotate(-24 180 740)"/>
+    <ellipse cx="340" cy="610" rx="22" ry="7" transform="rotate(-30 340 610)" fill="#FACC15"/>
+    <ellipse cx="520" cy="480" rx="14" ry="5" transform="rotate(-18 520 480)"/>
+    <ellipse cx="690" cy="790" rx="26" ry="8" transform="rotate(-35 690 790)" fill="#F97316"/>
+    <ellipse cx="860" cy="360" rx="18" ry="6" transform="rotate(-28 860 360)" fill="#FEF08A"/>
+    <ellipse cx="1040" cy="660" rx="24" ry="7" transform="rotate(-22 1040 660)"/>
+    <ellipse cx="1220" cy="430" rx="20" ry="6" transform="rotate(-32 1220 430)" fill="#FACC15"/>
+    <ellipse cx="1390" cy="720" rx="28" ry="9" transform="rotate(-25 1390 720)" fill="#EA580C"/>
+    <circle cx="260" cy="310" r="7" fill="#FEF08A"/><circle cx="760" cy="220" r="9" fill="#FACC15"/>
+    <circle cx="1150" cy="260" r="6" fill="#FB923C"/><circle cx="1460" cy="340" r="8" fill="#FEF08A"/>
+  </g>
+</svg>`);
+
+writeSvg("lower-third-minimal-pro.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260">
+  <rect x="40" y="55" width="12" height="150" rx="6" fill="#E11D48"/>
+  <rect x="66" y="55" width="760" height="150" rx="14" fill="#0F172A" fill-opacity="0.92" stroke="#334155" stroke-width="2"/>
+  <text x="104" y="122" fill="#F8FAFC" font-family="sans-serif" font-size="48" font-weight="800">CREATOR NAME</text>
+  <text x="104" y="172" fill="#94A3B8" font-family="monospace" font-size="28" letter-spacing="3">VIDEO EDITOR · MOTION DESIGNER</text>
+</svg>`);
+
+writeSvg("tiktok-ui-mockup-frame.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" fill="none">
+  <rect x="20" y="20" width="680" height="1240" rx="44" stroke="#F8FAFC" stroke-opacity="0.35" stroke-width="4"/>
+  <text x="360" y="96" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="28" font-weight="700" opacity="0.85">Following   |   For You</text>
+  <g fill="#F8FAFC" fill-opacity="0.85">
+    <circle cx="640" cy="680" r="30"/><circle cx="640" cy="780" r="28"/><circle cx="640" cy="880" r="28"/><circle cx="640" cy="980" r="28"/>
+  </g>
+  <text x="48" y="1090" fill="#F8FAFC" font-family="sans-serif" font-size="30" font-weight="800">@yourhandle</text>
+  <text x="48" y="1138" fill="#E2E8F0" font-family="sans-serif" font-size="24">Caption safe area preview #editing #reels</text>
 </svg>`);
 
 // ---- 4. 10 Textures & Grain SVGs ----

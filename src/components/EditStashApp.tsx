@@ -1241,7 +1241,7 @@ export function EditStashApp({
                     ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
                     : "border-white/[0.09] bg-[#11141C] text-slate-300 hover:bg-white/10 hover:text-white"
                 }`}
-                title="Browse 26 Curated Font, SFX, Meme & Green Screen Sources"
+                title={`Browse ${CURATED_RESOURCE_SOURCES.length} Curated Font, SFX, Meme & Green Screen Sources`}
               >
                 <Compass className="h-3.5 w-3.5 text-amber-400" />
                 <span className="hidden sm:inline">Sources</span>

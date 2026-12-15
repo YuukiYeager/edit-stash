@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <circle cx="800" cy="450" r="300" stroke="#F8FAFC" stroke-width="8" stroke-opacity="0.85"/>
+  <circle cx="800" cy="450" r="245" stroke="#F8FAFC" stroke-width="3" stroke-dasharray="16 12" stroke-opacity="0.5"/>
+  <line x1="800" y1="70" x2="800" y2="830" stroke="#F8FAFC" stroke-width="3" stroke-opacity="0.4"/>
+  <line x1="360" y1="450" x2="1240" y2="450" stroke="#F8FAFC" stroke-width="3" stroke-opacity="0.4"/>
+  <text x="800" y="545" text-anchor="middle" fill="#F8FAFC" font-family="monospace" font-size="310" font-weight="900">3</text>
+</svg>

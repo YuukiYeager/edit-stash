@@ -6,7 +6,7 @@ import type {
   StashDatabase,
 } from "@/types/asset";
 
-export const CURRENT_DB_VERSION = 4;
+export const CURRENT_DB_VERSION = 5;
 
 export function createSeedCatalog(): StashDatabase {
   const now = new Date().toISOString();
@@ -52,6 +52,20 @@ export function createSeedCatalog(): StashDatabase {
       name: "Thumbnail & Title Fonts",
       description: "Curated display, captions, serif cinema, and HUD mono fonts",
       color: "#38BDF8",
+      createdAt: now,
+    },
+    {
+      id: "col-intro-templates",
+      name: "Intros, Spectrum & Transitions",
+      description: "Audio visualizers, paper rips, countdowns, and stream facecams",
+      color: "#EC4899",
+      createdAt: now,
+    },
+    {
+      id: "col-urban-street",
+      name: "Urban & Graffiti Pack",
+      description: "Street, spray paint, poster, and hip-hop title typography",
+      color: "#F97316",
       createdAt: now,
     },
   ];
@@ -286,6 +300,22 @@ export function createSeedCatalog(): StashDatabase {
   addSfx("demo-sfx-airhorn", "MLG Hype Airhorn Blast", "airhorn-mlg-blast.wav", 1.15, 55244, ["airhorn", "hype", "meme", "gaming"], "col-meme-vault", "Classic energetic multi-tone hype airhorn blast.", "Trim quick 0.25s bursts in SFX Inspector for rapid-fire triple hits.", false, 4);
   addSfx("demo-sfx-bruh", "Deep Bruh Bass Drop", "bruh-deep-drop.wav", 0.75, 36044, ["bruh", "meme", "deadpan", "shorts"], "col-meme-vault", "Low-end comedic downward formant drop for deadpan stares.", "Pair with monochrome Noir flash cut.", false, 4);
   addSfx("demo-sfx-oof", "Retro Oof Impact Hit", "oof-retro-hit.wav", 0.38, 18284, ["oof", "retro", "gaming", "fail"], "col-meme-vault", "Snappy retro game fail impact hit for funny mistakes.", "Works great on fails and awkward moments.", false, 4);
+  addSfx("demo-sfx-explosion", "Explosion At Camera Blast", "explosion-at-camera.wav", 2.3, 110444, ["explosion", "vfx", "impact", "action"], "col-sfx-foley", "Massive fiery close-camera explosion boom with debris crackle.", "Sync with Explosion Flash Burst overlay.", true, 5);
+  addSfx("demo-sfx-thunder", "Lightning Crack & Rolling Thunder", "thunder-crack-storm.wav", 2.5, 120044, ["thunder", "storm", "lightning", "bbc-style"], "col-sfx-foley", "Sharp close lightning snap decaying into deep rolling thunder.", "Pair with Electric Lightning Bolt VFX.", false, 5);
+  addSfx("demo-sfx-glass", "Glass Shatter Break Cascade", "glass-shatter-break.wav", 1.1, 52844, ["glass", "shatter", "break", "foley"], "col-sfx-foley", "Crisp high-frequency breaking glass cascade for dramatic cuts.", "Drop right on sudden awkward silence or plot break.", false, 5);
+  addSfx("demo-sfx-doorslam", "Heavy Wooden Door Slam", "door-slam-heavy.wav", 0.55, 26444, ["door", "slam", "foley", "soundjay"], "col-sfx-foley", "Punchy realistic wooden door slam with metal latch click.", "Great punctuation for hard black-screen cuts.", false, 4);
+  addSfx("demo-sfx-laser", "Sci-Fi Laser Zap Pulse", "laser-scifi-zap.wav", 0.45, 21644, ["laser", "scifi", "zap", "gaming"], "col-vfx-hud", "Retro-modern sci-fi energy blaster zap sweep.", "Pitch shift +5st for quick rapid-fire bursts.", false, 4);
+  addSfx("demo-sfx-siren", "Emergency Police Alert Siren", "siren-police-alert.wav", 1.8, 86444, ["siren", "alert", "emergency", "meme"], "col-meme-vault", "Classic rising & falling red-alert emergency siren.", "Pair with red screen flash & Breaking News lower third.", false, 4);
+  addSfx("demo-sfx-applause", "Warm Crowd Applause Cheer", "applause-crowd-cheer.wav", 2.2, 105644, ["applause", "crowd", "clap", "comedy"], "col-youtube-kit", "Layered studio audience applause for wins & sarcastic jokes.", "Trim to 0.8s in SFX Inspector for sarcastic slow-clap.", false, 4);
+  addSfx("demo-sfx-kaching", "Cash Register Ka-Ching Bell", "cash-register-kaching.wav", 1.05, 50444, ["cash", "money", "kaching", "youtube"], "col-youtube-kit", "Metallic cash drawer slide + bright money bell ring.", "Essential for finance, pricing, and revenue pop-ups.", true, 5);
+  addSfx("demo-sfx-vibrate", "Smartphone Double Vibrate Buzz", "phone-vibrate-buzz.wav", 1.15, 55244, ["phone", "vibrate", "notification", "foley"], "col-youtube-kit", "Realistic double smartphone vibration buzz on desk.", "Pair with text message pop-up overlay.", false, 4);
+  addSfx("demo-sfx-paperrip", "Tactile Paper Rip Transition", "paper-rip-tear.wav", 0.62, 29804, ["paper-rip", "transition", "collage", "foley"], "col-intro-templates", "Organic tearing paper foley synced for collage transitions.", "Pair with Torn Paper Rip Transition Edge overlay.", true, 5);
+  addSfx("demo-sfx-revcymbal", "Reverse Cymbal Transition Swell", "reverse-cymbal-swell.wav", 1.85, 88844, ["reverse", "cymbal", "riser", "transition"], "col-intro-templates", "Classic shimmering reverse cymbal build leading cleanly into cuts.", "Align final cutoff exactly on beat 1 of next scene.", true, 5);
+  addSfx("demo-sfx-ncsbass", "NCS EDM Club Sub Bass Drop", "bass-drop-ncs-sub.wav", 1.75, 84044, ["ncs", "edm", "bass-drop", "music"], "col-intro-templates", "Punchy EDM kick into sustained club sub bass drop.", "Pair with Circular Audio Spectrum Visualizer.", false, 5);
+  addSfx("demo-sfx-sword", "Steel Sword Unsheathe Ring", "sword-unsheathe-ring.wav", 0.95, 45644, ["sword", "metal", "anime", "ring"], "col-vfx-hud", "Sharp ringing steel blade draw for anime & action reveals.", "Great for metallic logo reveals.", false, 5);
+  addSfx("demo-sfx-magic", "Magic Wand Sparkle Chime", "magic-sparkle-wand.wav", 1.15, 55244, ["magic", "sparkle", "chime", "transition"], "col-youtube-kit", "Shimmering upward glockenspiel sparkle cascade.", "Use for before/after glow-up reveals.", false, 4);
+  addSfx("demo-sfx-footsteps", "Concrete Walking Footsteps", "footsteps-concrete-walk.wav", 1.55, 74444, ["footsteps", "foley", "walk", "story"], "col-sfx-foley", "Four rhythmic footsteps on concrete for foley layering.", "Adjust speed slider to match actor walking cadence.", false, 4);
+  addSfx("demo-sfx-radio", "Analog Radio Static Tuning", "radio-static-tuning.wav", 0.85, 40844, ["radio", "static", "tv", "glitch"], "col-vfx-hud", "AM/FM radio frequency sweep & static burst for channel-flip cuts.", "Pair with CRT Scanlines & RGB Glitch Bars.", false, 4);
 
   // ================= 22 CURATED GOOGLE FONTS =================
   addFont("demo-font-syne", "Syne", "Syne ExtraBold Display", "600;700;800", ["display", "headline", "thumbnail", "modern"], "col-type-pack", "Wide avant-garde geometric display font for bold intros.", "Tight tracking (-0.03em) looks killer on full-bleed titles.", true, 5);
@@ -362,6 +392,31 @@ export function createSeedCatalog(): StashDatabase {
   addFontshareVault("array", "Array", "600,700", ["pixel", "led", "cyber", "hud"], "Dot-matrix LED retro display font for cyber HUDs & scoreboards.", "100% commercial-free via Fontshare.", false);
   addFontshareVault("pally", "Pally", "500,700", ["cartoon", "comic", "meme"], "Chunky playful rounded display for comedy memes & Shorts captions.", "100% commercial-free via Fontshare.", false);
   addFontshareVault("technor", "Technor", "600,700,900", ["scifi", "gaming", "wide"], "Wide electronic sci-fi display for esports & futuristic intros.", "100% commercial-free via Fontshare.", false);
+  // Remaining 14 Fontshare Pro Commercial-Free Fonts (All 24 Fontshare Pro built-in!)
+  addFontshareVault("zodiak", "Zodiak", "500,700,800", ["serif", "editorial", "documentary"], "Classic magazine display serif for storytelling & video essays.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("melodrama", "Melodrama", "500,600,700", ["dramatic", "cinema", "title"], "Expressive dramatic display serif for film intros & aesthetic reels.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("telma", "Telma", "500,700,900", ["retro", "script", "vlog"], "Groovy retro brush script for energetic vlog titles & stickers.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("khand", "Khand", "600,700", ["condensed", "shorts", "captions"], "Industrial tight condensed display ideal for Shorts captions.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("teko", "Teko", "500,600,700", ["condensed", "sports", "thumbnail"], "Tall condensed headline display for sports & YouTube thumbnails.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("excon", "Excon", "500,700,900", ["tech", "futuristic", "motion"], "Geometric futuristic sans for tech reviews & motion UI.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("supreme", "Supreme", "500,700,800", ["geometric", "kinetic", "bold"], "Futura-inspired strong geometric sans for kinetic text edits.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("ranade", "Ranade", "500,700", ["humanist", "subtitle", "clean"], "Warm humanist sans-serif super legible for long subtitles.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("gambetta", "Gambetta", "500,700", ["indie", "storytelling", "serif"], "Bookish indie film serif for documentary quotes & essays.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("bespoke-slab", "Bespoke Slab", "500,700,800", ["slab", "retro", "news"], "Sturdy slab serif for retro news graphics & title cards.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("pilcrow-rounded", "Pilcrow Rounded", "600,700,900", ["rounded", "chunky", "meme"], "Chunky rounded display font for playful meme & Shorts text.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("stardom", "Stardom", "400", ["fashion", "music-video", "luxury"], "High-fashion high-contrast display for music videos & reels.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("bonny", "Bonny", "500,700", ["vintage", "condensed", "credits"], "Condensed vintage serif ideal for movie credit rolls.", "100% commercial-free via Fontshare.", false);
+  addFontshareVault("plus-jakarta-sans", "Plus Jakarta Sans", "500,700,800", ["ui", "modern", "youtube"], "All-rounder modern creator sans for UI overlays & captions.", "100% commercial-free via Fontshare.", false);
+
+  // 8 Urban, Graffiti, Street & Poster Display Fonts (Fontesk / Befonts Urban vibe)
+  addFont("demo-font-spray", "Rubik Spray Paint", "Rubik Spray Paint Graffiti", "", ["urban", "graffiti", "street", "thumbnail"], "col-urban-street", "Authentic aerosol spray-paint graffiti display font for street & hip-hop edits.", "Pop bright neon yellow/cyan over dark concrete footage.", true, 5);
+  addFont("demo-font-sedgwick", "Sedgwick Ave Display", "Sedgwick Ave Street Tag", "", ["urban", "graffiti", "brush", "hiphop"], "col-urban-street", "Hand-tagged street marker graffiti display for music videos & skate reels.", "Tilt -5° with heavy black drop shadow.", true, 5);
+  addFont("demo-font-rocksalt", "Rock Salt", "Rock Salt Raw Brush", "", ["urban", "handwritten", "grunge", "vlog"], "col-urban-street", "Gritty felt-marker hand lettering for raw documentary & skate edits.", "Great over vintage paper grunge texture.", false, 4);
+  addFont("demo-font-bungeeshade", "Bungee Shade", "Bungee Shade 3D Extrude", "", ["urban", "3d", "poster", "retro"], "col-urban-street", "Built-in 3D extruded poster font for instant pop-out thumbnails.", "No extra 3D shadow needed — reads sharply at giant sizes.", false, 5);
+  addFont("demo-font-chakrapetch", "Chakra Petch", "Chakra Petch Cyber Street", "600;700", ["urban", "cyber", "esports", "hud"], "col-urban-street", "Angular mecha-street display font for gaming, drift cars & cyberpunk.", "Pair with Tokyo Night Drift LUT.", false, 5);
+  addFont("demo-font-staatliches", "Staatliches", "Staatliches Bold Poster", "", ["poster", "condensed", "urban", "headline"], "col-urban-street", "Clean geometric all-caps poster typeface for punchy chapter titles.", "Works amazingly inside 2.35:1 cinema frames.", false, 5);
+  addFont("demo-font-changaone", "Changa One", "Changa One Heavy Comic", "", ["cartoon", "comic", "thumbnail", "heavy"], "col-type-pack", "Thick expressive cartoon headline font for comedy YouTube thumbnails.", "Pair with bright gradient fill & thick black outline.", false, 4);
+  addFont("demo-font-nosifer", "Nosifer", "Nosifer Dripping Horror", "", ["horror", "creepy", "meme", "title"], "col-meme-vault", "Extreme dripping slime/horror display font for scary stories & prank edits.", "Use crimson red + heavy vignette.", false, 4);
 
   // ================= 12 3D LUTs (.cube) =================
   addLut("demo-lut-teal-orange", "Teal & Orange Cinema", "teal-orange-cinema.cube", ["cinema", "blockbuster", "teal-orange", "rec709"], ["#0D9488", "#F59E0B", "#0F172A"], "Classic blockbuster grade pushing shadows teal & skin warm amber.", "Best at 65-80% intensity on Rec.709 footage.", true, 5);
@@ -376,6 +431,14 @@ export function createSeedCatalog(): StashDatabase {
   addLut("demo-lut-matrix", "Matrix Phosphor Green", "matrix-green-noir.cube", ["matrix", "green", "hacker", "scifi"], ["#10B981", "#064E3B", "#020617"], "Iconic sci-fi phosphor green tint with crushed shadows.", "Great for coding/hacking parody scenes.", false, 4);
   addLut("demo-lut-pastel", "Pastel Dream Vlog", "pastel-dream-vlog.cube", ["pastel", "airy", "soft", "aesthetic"], ["#F9A8D4", "#BAE6FD", "#FEF3C7"], "Soft airy lifted exposure for aesthetic cafe & lifestyle vlogs.", "Keep intensity around 50-75%.", false, 4);
   addLut("demo-lut-bleach", "Bleach Bypass Action", "bleach-bypass-action.cube", ["bleach-bypass", "action", "gritty", "cinema"], ["#94A3B8", "#475569", "#09090B"], "Gritty silver-retained desaturated high-contrast action look.", "Use on sports, cars, and intense action montages.", false, 5);
+  addLut("demo-lut-ncs", "NCS Neon EDM Festival", "ncs-neon-edm.cube", ["ncs", "edm", "neon", "music"], ["#06B6D4", "#A855F7", "#F43F5E"], "Punchy festival cyan & magenta neon contrast for music & gaming edits.", "Pairs with Circular Audio Spectrum & NCS Bass Drop.", false, 5);
+  addLut("demo-lut-tokyo", "Tokyo Night Drift", "tokyo-night-drift.cube", ["tokyo", "night", "drift", "cyberpunk"], ["#1E1B4B", "#06B6D4", "#E11D48"], "Deep indigo night shadows with vivid crimson & cyan city lights.", "Ideal for night automotive & street B-roll.", true, 5);
+  addLut("demo-lut-doc", "Warm Documentary Rec709", "warm-documentary-doc.cube", ["documentary", "natural", "warm", "youtube"], ["#D97706", "#475569", "#0F172A"], "Clean subtle warm journalistic grade that keeps natural skin tones.", "Safe daily driver at 80-100% for talking-head videos.", false, 5);
+  addLut("demo-lut-dune", "Desert Dune Blockbuster", "desert-dune-cinema.cube", ["desert", "amber", "cinema", "epic"], ["#EA580C", "#F59E0B", "#451A03"], "Warm amber sand & burnt ochre epic blockbuster atmosphere.", "Stunning on outdoor landscapes & sunset travel footage.", false, 5);
+  addLut("demo-lut-autumn", "Autumn Copper Foliage", "autumn-orange-foliage.cube", ["autumn", "orange", "nature", "travel"], ["#C2410C", "#B45309", "#1C1917"], "Turns greens warm copper & enhances rich golden fall foliage.", "Great for cozy travel vlogs & outdoor lifestyle.", false, 4);
+  addLut("demo-lut-ytmatte", "YouTube Studio Teal Matte", "teal-shadows-matte.cube", ["youtube", "studio", "matte", "teal"], ["#0F766E", "#334155", "#09090B"], "Modern lifted matte blacks with subtle studio teal shadow tone.", "Instant polished desk-setup YouTube look.", false, 5);
+  addLut("demo-lut-sepia", "Sepia Flashback 1920", "sepia-flashback-1920.cube", ["sepia", "flashback", "vintage", "meme"], ["#92400E", "#D97706", "#292524"], "Warm antique sepia look for 'To Be Continued' & flashback cuts.", "Pair with To Be Continued Arrow sticker!", false, 4);
+  addLut("demo-lut-infrared", "Infrared Surreal Music Video", "infrared-surreal-pop.cube", ["infrared", "surreal", "music-video", "trippy"], ["#EC4899", "#7C3AED", "#1E1B4B"], "Bold surreal magenta/crimson shift for hyperpop & music video cuts.", "Use for brief trippy beat-drop moments.", false, 4);
 
   // ================= 12 ALPHA OVERLAYS & VFX =================
   addVisual("demo-overlay-rec-hud", "overlay", "Cinema 4K REC Viewfinder HUD", "rec-viewfinder-hud.svg", 1920, 1080, "normal", ["hud", "camera", "rec", "alpha"], "col-vfx-hud", "Transparent camera viewfinder overlay with 24fps & timecode.", "Drop directly above B-roll track, alpha ready.", true, 5);
@@ -390,6 +453,16 @@ export function createSeedCatalog(): StashDatabase {
   addVisual("demo-overlay-target", "overlay", "Tactical Sci-Fi Target HUD", "tactical-target-hud.svg", 1600, 900, "screen", ["hud", "target", "scifi", "tracking"], "col-vfx-hud", "Futuristic lock-on targeting reticle with telemetry text.", "Motion-track onto moving subject in After Effects/Resolve.", false, 4);
   addVisual("demo-overlay-vignette", "overlay", "Cinema Soft Optical Vignette", "cinema-soft-vignette.svg", 1600, 900, "multiply", ["vignette", "cinema", "dark", "lens"], "col-cinema-grade", "Smooth edge darkening to draw viewer focus to center.", "Adjust opacity 40-75% on top track.", false, 4);
   addVisual("demo-overlay-polaroid", "overlay", "Instant Polaroid Photo Frame", "polaroid-frame-matte.svg", 900, 1080, "normal", ["polaroid", "frame", "vlog", "photo"], "col-youtube-kit", "Classic instant photo cutout frame with transparent window.", "Add slight -3° rotation + drop shadow over blurred B-roll.", false, 4);
+  addVisual("demo-overlay-spectrum-bars", "overlay", "Neon Audio Spectrum Equalizer Bars", "audio-spectrum-neon-bars.svg", 1600, 420, "screen", ["audio-spectrum", "equalizer", "music", "neon"], "col-intro-templates", "Vibrant cyan-purple-rose equalizer bars for music & podcast edits.", "Place along bottom third with Screen blend mode.", true, 5);
+  addVisual("demo-overlay-spectrum-ring", "overlay", "NCS Circular Audio Visualizer Ring", "audio-spectrum-circular.svg", 900, 900, "screen", ["ncs", "visualizer", "circle", "music"], "col-intro-templates", "Glowing circular music visualizer ring inspired by NCS & EDM edits.", "Keyframe subtle 100% -> 108% beat-synced scale pump.", true, 5);
+  addVisual("demo-overlay-explosion", "overlay", "Explosion At Camera Flash Burst", "explosion-flash-burst.svg", 1200, 900, "screen", ["explosion", "vfx", "burst", "punchline"], "col-vfx-hud", "Pre-keyed fiery explosion impact flash for meme punchlines & transitions.", "Flash 4-6 frames synced with Explosion At Camera SFX.", true, 5);
+  addVisual("demo-overlay-paperrip", "overlay", "Torn Paper Rip Transition Edge", "paper-rip-transition-edge.svg", 1600, 900, "normal", ["paper-rip", "transition", "collage", "motion"], "col-intro-templates", "Clean torn paper edge mask for Motion Array-style wipe transitions.", "Slide across screen synced with Paper Rip Transition SFX.", true, 5);
+  addVisual("demo-overlay-countdown", "overlay", "Cinema 3-2-1 Intro Countdown Frame", "countdown-321-intro.svg", 1600, 900, "screen", ["countdown", "intro", "capcut", "film"], "col-intro-templates", "Classic film leader countdown reticle for CapCut & YouTube intros.", "Pair with Countdown Clock Ticks SFX.", false, 4);
+  addVisual("demo-overlay-facecam", "overlay", "Streamer Neon 16:9 Facecam Frame", "facecam-neon-frame.svg", 1600, 900, "normal", ["facecam", "streamer", "frame", "neon"], "col-intro-templates", "Glowing cyan-purple-crimson streamer webcam overlay border.", "Drop over webcam layer in OBS, CapCut, or Premiere.", true, 5);
+  addVisual("demo-overlay-lightning", "overlay", "Electric Cyan Lightning Bolt VFX", "lightning-bolt-vfx.svg", 900, 1200, "screen", ["lightning", "vfx", "electric", "anime"], "col-vfx-hud", "Pre-keyed glowing cyan lightning strike for anime & gaming impacts.", "Flash 2 frames on Screen blend + Thunder Crack SFX.", false, 5);
+  addVisual("demo-overlay-embers", "overlay", "Glowing Fire Sparks & Embers", "fire-sparks-embers.svg", 1600, 900, "screen", ["fire", "embers", "sparks", "vfx"], "col-vfx-hud", "Floating glowing orange fire embers for epic trailers & action scenes.", "Animate upward drift on Screen or Add blend.", false, 5);
+  addVisual("demo-overlay-lowerthird", "overlay", "Minimal Studio Pro Lower Third", "lower-third-minimal-pro.svg", 1200, 260, "normal", ["lower-third", "minimal", "editorial", "youtube"], "col-youtube-kit", "Clean dark slate editorial name & role lower third with crimson bar.", "Slide in left-to-right with ease-out.", false, 5);
+  addVisual("demo-overlay-tiktok", "overlay", "Reels / TikTok 9:16 UI Mockup Frame", "tiktok-ui-mockup-frame.svg", 720, 1280, "normal", ["tiktok", "reels", "shorts", "mockup"], "col-intro-templates", "Translucent vertical social UI mockup overlay for client previews.", "Drop on 9:16 timeline to preview final mobile framing.", false, 4);
 
   // ================= 10 TEXTURES & GRAIN =================
   addVisual("demo-texture-grain", "texture", "35mm Fine Film Grain", "35mm-film-grain.svg", 600, 600, "overlay", ["grain", "film", "35mm", "analog"], "col-cinema-grade", "Neutral gray 35mm organic noise texture for Overlay blending.", "Use Overlay blend at 18-30% opacity.", true, 5);
@@ -440,6 +513,54 @@ export function createSeedCatalog(): StashDatabase {
     createdAt: now,
     updatedAt: now,
   });
+
+  // 16 Classic Viral HD Meme Templates pre-imported directly into Vault
+  const addViralMeme = (
+    id: string,
+    title: string,
+    url: string,
+    w: number,
+    h: number,
+    tags: string[],
+    desc: string
+  ) => {
+    assets.push({
+      id,
+      title,
+      description: desc,
+      category: "meme",
+      source: "url",
+      fileName: `${id}.jpg`,
+      mimeType: "image/jpeg",
+      mediaUrl: url,
+      externalUrl: url,
+      tags: [...tags, "meme", "viral", "template"],
+      collectionId: "col-meme-vault",
+      favorite: false,
+      rating: 5,
+      notes: "Siap pakai langsung di Meme & Thumbnail Maker atau download untuk timeline.",
+      meta: { width: w, height: h, aspectRatio: w === h ? "1:1" : "16:9" },
+      createdAt: now,
+      updatedAt: now,
+    });
+  };
+
+  addViralMeme("meme-tpl-drake", "Drake Hotline Bling", "https://i.imgflip.com/30b1gx.jpg", 1200, 1200, ["drake", "comparison", "choice"], "Classic 2-panel yes/no comparison meme template.");
+  addViralMeme("meme-tpl-buttons", "Two Buttons Sweating", "https://i.imgflip.com/1g8my4.jpg", 600, 908, ["choice", "dilemma", "sweating"], "Hard decision red buttons meme template.");
+  addViralMeme("meme-tpl-distracted", "Distracted Boyfriend", "https://i.imgflip.com/1ur9b0.jpg", 1200, 800, ["reaction", "jealous", "classic"], "Iconic 3-label comparison reaction photo.");
+  addViralMeme("meme-tpl-changemind", "Change My Mind", "https://i.imgflip.com/24y43o.jpg", 482, 361, ["opinion", "hot-take", "table"], "Debate table sign meme for bold takes.");
+  addViralMeme("meme-tpl-brain", "Expanding Brain 4-Tier", "https://i.imgflip.com/1jwhww.jpg", 857, 1202, ["smart", "tiers", "glow"], "Escalating galaxy brain tier-list meme.");
+  addViralMeme("meme-tpl-cat", "Woman Yelling at Cat", "https://i.imgflip.com/345v97.jpg", 680, 438, ["cat", "argument", "reaction"], "Legendary dinner table cat argument meme.");
+  addViralMeme("meme-tpl-disaster", "Disaster Girl Smirk", "https://i.imgflip.com/23ls.jpg", 500, 375, ["chaos", "fire", "smirk"], "Classic chaotic smirk in front of burning house.");
+  addViralMeme("meme-tpl-uno", "UNO Draw 25 Cards", "https://i.imgflip.com/3lmzyx.jpg", 500, 494, ["uno", "cards", "refuse"], "Refusing simple advice UNO card meme.");
+  addViralMeme("meme-tpl-exit", "Left Exit 12 Off Ramp", "https://i.imgflip.com/22bdq6.jpg", 804, 767, ["car", "swerve", "choice"], "Highway hard swerve impulse decision meme.");
+  addViralMeme("meme-tpl-astronaut", "Always Has Been Astronaut", "https://i.imgflip.com/46e43q.png", 960, 540, ["space", "plot-twist", "astronaut"], "Space reveal plot-twist meme template.");
+  addViralMeme("meme-tpl-trade", "I Receive / You Receive Trade Offer", "https://i.imgflip.com/54hjww.jpg", 607, 794, ["trade", "deal", "tiktok"], "Viral TikTok Trade Offer meme frame.");
+  addViralMeme("meme-tpl-bernie", "Once Again Asking", "https://i.imgflip.com/3oevdk.jpg", 750, 750, ["asking", "begging", "youtube"], "Classic 'I am once again asking' reaction.");
+  addViralMeme("meme-tpl-doge", "Buff Doge vs Cheems", "https://i.imgflip.com/43a45p.png", 937, 720, ["doge", "cheems", "then-vs-now"], "Strong vs weak comparison meme template.");
+  addViralMeme("meme-tpl-anakin", "For the Better, Right? (Anakin Padme)", "https://i.imgflip.com/5c7lwq.png", 763, 763, ["starwars", "plot-twist", "4-panel"], "4-panel realization silence meme.");
+  addViralMeme("meme-tpl-fine", "This Is Fine Dog", "https://i.imgflip.com/wxica.jpg", 580, 282, ["fire", "calm", "chaos"], "Sitting calmly in a burning room meme.");
+  addViralMeme("meme-tpl-pablo", "Sad Pablo Escobar Waiting", "https://i.imgflip.com/1c1uej.jpg", 720, 709, ["waiting", "sad", "alone"], "Waiting for render/upload sad collage meme.");
 
   // ================= 8 HD SAMPLE B-ROLL CLIPS =================
   addBroll("demo-broll-sample-url", "Cinema Action — For Bigger Blazes", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", "ForBiggerBlazes.mp4", 15, ["b-roll", "hd", "action", "cinema"], "col-youtube-kit", "Fast-paced HD cinema B-roll sample for testing hover scrub & LUT pacing.", "Hover card to scrub silently, or open Inspector for Safe-Zone checks.", true, 5);

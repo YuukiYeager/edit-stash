@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" fill="none">
+  <defs><linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22D3EE"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#F43F5E"/></linearGradient></defs>
+  <circle cx="450" cy="450" r="240" stroke="url(#ring)" stroke-width="10"/>
+  <circle cx="450" cy="450" r="285" stroke="url(#ring)" stroke-width="18" stroke-dasharray="14 14" stroke-opacity="0.85"/>
+  <circle cx="450" cy="450" r="330" stroke="#38BDF8" stroke-width="8" stroke-dasharray="6 22" stroke-opacity="0.55"/>
+  <text x="450" y="468" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="68" font-weight="900" letter-spacing="10">AUDIO</text>
+</svg>

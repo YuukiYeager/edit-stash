@@ -136,6 +136,42 @@ export const CURATED_RESOURCE_SOURCES: ResourceSource[] = [
     formatBadge: "Live Preview",
     tags: ["font", "preview", "display", "meme", "headline"],
   },
+  {
+    id: "src-fontesk",
+    name: "Fontesk",
+    group: "fonts",
+    url: "https://fontesk.com/",
+    searchUrlTemplate: "https://fontesk.com/?s={q}",
+    description:
+      "Perpustakaan font kurasi yang rapi (handwritten, komik, kartun, sampai display), lengkap dengan label pribadi/komersial.",
+    licenseBadge: "Curated Free",
+    formatBadge: "Personal & Comm.",
+    tags: ["font", "handwritten", "komik", "kartun", "display"],
+  },
+  {
+    id: "src-fontesk-urban",
+    name: "Fontesk – Urban & Graffiti",
+    group: "fonts",
+    url: "https://fontesk.com/tag/urban/",
+    searchUrlTemplate: "https://fontesk.com/?s={q}+urban",
+    description:
+      "Koleksi khusus font bergaya street, urban, dan graffiti untuk judul thumbnail, poster, & editan hip-hop.",
+    licenseBadge: "Urban Curated",
+    formatBadge: "Street / Graffiti",
+    tags: ["font", "urban", "graffiti", "street", "thumbnail"],
+  },
+  {
+    id: "src-befonts-urban",
+    name: "Befonts – Urban Fonts",
+    group: "fonts",
+    url: "https://befonts.com/tag/urban-fonts",
+    searchUrlTemplate: "https://befonts.com/?s={q}",
+    description:
+      "Gudang font street/urban display unik yang tegas untuk poster, sampul musik, dan thumbnail YouTube.",
+    licenseBadge: "Free Display",
+    formatBadge: "Urban / Poster",
+    tags: ["font", "urban", "poster", "street", "bold"],
+  },
 
   // 2. Sound Efek (SFX) Editing
   {
@@ -198,6 +234,42 @@ export const CURATED_RESOURCE_SOURCES: ResourceSource[] = [
     formatBadge: "250K+ Studio SFX",
     tags: ["sfx", "studio", "premium", "cinematic", "youtube"],
   },
+  {
+    id: "src-freesound",
+    name: "Freesound",
+    group: "sfx",
+    url: "https://freesound.org/",
+    searchUrlTemplate: "https://freesound.org/search/?q={q}",
+    description:
+      "Database kolaboratif sound efek berlisensi Creative Commons yang super lengkap untuk hampir semua jenis bunyi.",
+    licenseBadge: "CC0 / CC BY",
+    formatBadge: "WAV / FLAC / MP3",
+    tags: ["sfx", "freesound", "cc0", "foley", "community"],
+  },
+  {
+    id: "src-bbc-sfx",
+    name: "BBC Sound Effects Archive",
+    group: "sfx",
+    url: "https://sound-effects.bbcrewind.co.uk/",
+    searchUrlTemplate: "https://sound-effects.bbcrewind.co.uk/search?q={q}",
+    description:
+      "Lebih dari 30.000 arsip SFX asli BBC (alam, keseharian, mesin, jam, hewan) lengkap dengan Sound Mixer di browser.",
+    licenseBadge: "33K+ BBC Archive",
+    formatBadge: "WAV + Web Mixer",
+    tags: ["sfx", "bbc", "nature", "foley", "mixer", "archive"],
+  },
+  {
+    id: "src-soundjay",
+    name: "SoundJay",
+    group: "sfx",
+    url: "https://www.soundjay.com/",
+    searchUrlTemplate: "https://www.google.com/search?q=site:soundjay.com+{q}",
+    description:
+      "Koleksi SFX berkualitas tinggi (16-bit stereo): klik tombol, ketikan, pintu, hujan, alat rumah tangga, hingga suara manusia.",
+    licenseBadge: "Free 16-Bit Stereo",
+    formatBadge: "WAV / MP3",
+    tags: ["sfx", "click", "door", "rain", "typing", "foley"],
+  },
 
   // 3. Sound & Musik Meme
   {
@@ -247,6 +319,89 @@ export const CURATED_RESOURCE_SOURCES: ResourceSource[] = [
     licenseBadge: "Curated Playlists",
     formatBadge: "Vlog & Comedy",
     tags: ["bgm", "kevin-macleod", "playlist", "8-bit", "vlog", "mystery"],
+  },
+  {
+    id: "src-ncs",
+    name: "NCS (NoCopyrightSounds)",
+    group: "meme-audio",
+    url: "https://ncs.io/",
+    searchUrlTemplate: "https://ncs.io/music-search?q={q}",
+    description:
+      "Ribuan musik bebas copyright (EDM, gaming, chill, viral hits) untuk YouTube, TikTok, dan streaming—cukup cantumkan kredit.",
+    licenseBadge: "Free w/ Credit",
+    formatBadge: "EDM / Gaming BGM",
+    tags: ["bgm", "ncs", "edm", "gaming", "chill", "youtube"],
+  },
+  {
+    id: "src-bensound",
+    name: "Bensound – Free Music for Videos",
+    group: "meme-audio",
+    url: "https://www.bensound.com/free-music-for-videos",
+    searchUrlTemplate: "https://www.bensound.com/royalty-free-music?search={q}",
+    description:
+      "Musik latar berbagai genre (lofi, akustik, hip-hop, ceria, sinematik) gratis buat YouTube, TikTok, Instagram, & Twitch.",
+    licenseBadge: "Free w/ Attribution",
+    formatBadge: "Lofi / Cinema BGM",
+    tags: ["bgm", "bensound", "lofi", "hiphop", "cinematic", "vlog"],
+  },
+  {
+    id: "src-chosic",
+    name: "Chosic – Free Music",
+    group: "meme-audio",
+    url: "https://www.chosic.com/free-music/all/",
+    searchUrlTemplate: "https://www.chosic.com/free-music/all/?keyword={q}",
+    description:
+      "Katalog BGM MP3 bebas copyright yang gampang dicari berdasarkan mood, tema, dan genre untuk konten kreator.",
+    licenseBadge: "Royalty-Free MP3",
+    formatBadge: "Mood & Genre",
+    tags: ["bgm", "chosic", "mp3", "mood", "youtube", "podcast"],
+  },
+  {
+    id: "src-toolfolio-soundboards",
+    name: "Toolfolio – Daftar Soundboard Meme",
+    group: "meme-audio",
+    url: "https://toolfolio.com/articles/best-myinstants-alternatives-meme-soundboards-movie-quote-clip-search-and-ai-sound-effect-generators",
+    description:
+      "Panduan menuju situs soundboard raksasa selain Myinstants: Voicy (500K+ meme), 101soundboards (79M+ klip), & Blerp.",
+    licenseBadge: "Directory Guide",
+    formatBadge: "Soundboards + AI",
+    tags: ["soundboard", "voicy", "101soundboards", "blerp", "meme"],
+  },
+  {
+    id: "src-voicy",
+    name: "Voicy – 500K+ Meme Soundboard",
+    group: "meme-audio",
+    url: "https://www.voicy.network/",
+    searchUrlTemplate: "https://www.voicy.network/search/{q}-sound-effects",
+    description:
+      "Lebih dari 500.000 klip suara meme, reaksi, dan kutipan viral yang siap putar & unduh cepat.",
+    licenseBadge: "500K+ Clips",
+    formatBadge: "Meme Soundboard",
+    tags: ["meme", "voicy", "soundboard", "viral", "reaction"],
+  },
+  {
+    id: "src-101soundboards",
+    name: "101soundboards (79M+ Clips & TTS)",
+    group: "meme-audio",
+    url: "https://www.101soundboards.com/",
+    searchUrlTemplate: "https://www.101soundboards.com/search/{q}",
+    description:
+      "79+ juta klip suara film, game, meme, dan TTS karakter legendaris untuk punchline editing.",
+    licenseBadge: "79M+ Clips",
+    formatBadge: "Quotes & TTS",
+    tags: ["soundboard", "movie-quotes", "game-sfx", "tts", "meme"],
+  },
+  {
+    id: "src-blerp",
+    name: "Blerp – Streamer Sound Alerts",
+    group: "meme-audio",
+    url: "https://blerp.com/",
+    searchUrlTemplate: "https://blerp.com/sound-discovery?search={q}",
+    description:
+      "Koleksi sound alert & meme bites khusus streamer Twitch, YouTube Live, dan gaming highlights.",
+    licenseBadge: "Streamer Ready",
+    formatBadge: "Alerts & Bites",
+    tags: ["blerp", "stream", "twitch", "meme", "alerts"],
   },
 
   // 4. Stiker Meme & PNG Transparan
@@ -309,6 +464,30 @@ export const CURATED_RESOURCE_SOURCES: ResourceSource[] = [
     licenseBadge: "1M+ Templates",
     formatBadge: "Browser Editor",
     tags: ["meme", "template", "generator", "transparent", "viral"],
+  },
+  {
+    id: "src-pngegg",
+    name: "PNGEgg",
+    group: "meme-png",
+    url: "https://www.pngegg.com/",
+    searchUrlTemplate: "https://www.pngegg.com/en/search?q={q}",
+    description:
+      "Gudang gambar & stiker PNG berlatar transparan yang tinggal langsung tempel di timeline tanpa masking.",
+    licenseBadge: "Free Alpha PNG",
+    formatBadge: "High-Res Cutouts",
+    tags: ["png", "pngegg", "cutout", "transparent", "thumbnail"],
+  },
+  {
+    id: "src-flaticon-stickers",
+    name: "Flaticon – Top Stickers",
+    group: "meme-png",
+    url: "https://www.flaticon.com/stickers-most-downloaded",
+    searchUrlTemplate: "https://www.flaticon.com/search?word={q}&type=sticker",
+    description:
+      "Ribuan stiker grafis (PNG & SVG) bersih buat pemanis video explainer, vlog, Shorts, atau thumbnail.",
+    licenseBadge: "PNG & SVG",
+    formatBadge: "Vector Stickers",
+    tags: ["stickers", "flaticon", "svg", "explainer", "vlog"],
   },
 
   // 5. Video Green Screen Meme & Template Siap Edit
@@ -384,6 +563,90 @@ export const CURATED_RESOURCE_SOURCES: ResourceSource[] = [
     tags: ["youtube", "green-screen", "100-memes", "compilation", "viral"],
     linkedAssetId: "curated-yt-100-greenscreen-memes",
   },
+  {
+    id: "src-productioncrate-vfx",
+    name: "ProductionCrate / FootageCrate VFX",
+    group: "green-screen",
+    url: "https://www.productioncrate.com/vfx",
+    searchUrlTemplate: "https://footagecrate.com/search/#!/{q}",
+    description:
+      "Lebih dari 10.000 aset VFX pre-keyed alpha hingga 4K: ledakan, api, asap, petir, anime, glitch, & lens flare untuk semua NLE.",
+    licenseBadge: "10K+ Pre-Keyed VFX",
+    formatBadge: "4K Alpha MOV/PNG",
+    tags: ["vfx", "explosion", "fire", "lightning", "anime", "alpha"],
+  },
+  {
+    id: "src-footagecrate-explosions",
+    name: "FootageCrate – Explosions at Camera",
+    group: "green-screen",
+    url: "https://www.productioncrate.com/vfx/visual-graphics/explosions/explosions-at-cam",
+    searchUrlTemplate: "https://footagecrate.com/search/#!/explosion+{q}",
+    description:
+      "Koleksi khusus efek ledakan ke arah kamera yang sering dipakai buat transisi ekstrem atau punchline meme.",
+    licenseBadge: "Pre-Keyed Alpha",
+    formatBadge: "Camera Explosion",
+    tags: ["explosion", "vfx", "transition", "meme", "punchline"],
+  },
+  {
+    id: "src-motionarray-mogrt",
+    name: "Motion Array – Motion Graphics",
+    group: "green-screen",
+    url: "https://motionarray.com/motion-graphics-templates/",
+    searchUrlTemplate: "https://motionarray.com/browse/motion-graphics-templates/?q={q}&free=true",
+    description:
+      "Ribuan template lower thirds, title pack, & elemen green screen — gunakan filter Free Templates untuk unduh gratis.",
+    licenseBadge: "Filter Free",
+    formatBadge: "MOGRT / PR / AE",
+    tags: ["motion-graphics", "lower-third", "titles", "free-templates"],
+  },
+  {
+    id: "src-motionarray-transitions",
+    name: "Motion Array – Transitions",
+    group: "green-screen",
+    url: "https://motionarray.com/motion-graphics-templates/transitions/",
+    searchUrlTemplate: "https://motionarray.com/browse/motion-graphics-templates/transitions/?q={q}&free=true",
+    description:
+      "Template transisi siap pakai: VHS, sobekan kertas (paper rip), glitch, whip pan, & light leaks untuk video modern.",
+    licenseBadge: "Filter Free",
+    formatBadge: "VHS / Paper / Glitch",
+    tags: ["transitions", "vhs", "paper-rip", "glitch", "light-leaks"],
+  },
+  {
+    id: "src-coverr-transitions",
+    name: "Coverr – Free Transition Footage",
+    group: "green-screen",
+    url: "https://coverr.co/stock-video-footage/transition",
+    searchUrlTemplate: "https://coverr.co/s?q={q}",
+    description:
+      "Footage transisi 4K/HD bebas royalti tanpa watermark untuk konten media sosial maupun proyek komersial.",
+    licenseBadge: "Free 4K Commercial",
+    formatBadge: "4K / HD MP4",
+    tags: ["transition", "coverr", "4k", "b-roll", "royalty-free"],
+  },
+  {
+    id: "src-pexels-music-gs",
+    name: "Pexels – Green Screen Music Effect",
+    group: "green-screen",
+    url: "https://www.pexels.com/search/videos/green%20screen%20music%20effect/",
+    searchUrlTemplate: "https://www.pexels.com/search/videos/{q}%20music%20green%20screen/",
+    description:
+      "Stok video green screen bertema efek musik, notasi, & visual beat gratis tanpa watermark.",
+    licenseBadge: "No Watermark",
+    formatBadge: "Music Green Screen",
+    tags: ["green-screen", "music", "visualizer", "pexels", "free"],
+  },
+  {
+    id: "src-videezy-spectrum",
+    name: "Videezy – Green Screen Audio Spectrum",
+    group: "green-screen",
+    url: "https://www.videezy.com/free-video/green-screen-audio-spectrum",
+    searchUrlTemplate: "https://www.videezy.com/free-video/{q}-audio-spectrum",
+    description:
+      "Kumpulan animasi audio visualizer dan equalizer neon berlatar hijau buat video musik, NCS edit, atau podcast.",
+    licenseBadge: "Free Equalizer",
+    formatBadge: "Audio Spectrum",
+    tags: ["audio-spectrum", "equalizer", "visualizer", "neon", "podcast"],
+  },
 
   // 6. Banner, Frame & Overlay Siap Edit
   {
@@ -409,6 +672,30 @@ export const CURATED_RESOURCE_SOURCES: ResourceSource[] = [
     licenseBadge: "PNG / PSD / Vector",
     formatBadge: "Streamer Overlays",
     tags: ["lower-third", "facecam", "grunge", "streamer", "overlay", "psd"],
+  },
+  {
+    id: "src-velosofy-capcut",
+    name: "Velosofy – Free CapCut Intro Templates",
+    group: "banners-overlays",
+    url: "https://www.velosofy.com/templates/capcut/intro",
+    searchUrlTemplate: "https://www.velosofy.com/search?q={q}",
+    description:
+      "Template intro gratis khusus CapCut (Breaking News Alert, Countdown, Gaming Logo Reveal, dll.) siap pakai.",
+    licenseBadge: "Free CapCut",
+    formatBadge: "Intro Templates",
+    tags: ["capcut", "intro", "velosofy", "countdown", "gaming"],
+  },
+  {
+    id: "src-panzoid",
+    name: "Panzoid – 2D/3D Intro & Banner Editor",
+    group: "banners-overlays",
+    url: "https://panzoid.com/creations/51442",
+    searchUrlTemplate: "https://panzoid.com/creations?q={q}",
+    description:
+      "Tempat cari dan edit langsung template intro 2D/3D serta banner YouTube buatan komunitas langsung di browser.",
+    licenseBadge: "Free Browser 3D",
+    formatBadge: "2D/3D Intros",
+    tags: ["panzoid", "3d-intro", "youtube-banner", "clipmaker", "gaming"],
   },
 ];
 

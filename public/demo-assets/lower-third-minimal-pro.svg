@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260">
+  <rect x="40" y="55" width="12" height="150" rx="6" fill="#E11D48"/>
+  <rect x="66" y="55" width="760" height="150" rx="14" fill="#0F172A" fill-opacity="0.92" stroke="#334155" stroke-width="2"/>
+  <text x="104" y="122" fill="#F8FAFC" font-family="sans-serif" font-size="48" font-weight="800">CREATOR NAME</text>
+  <text x="104" y="172" fill="#94A3B8" font-family="monospace" font-size="28" letter-spacing="3">VIDEO EDITOR · MOTION DESIGNER</text>
+</svg>

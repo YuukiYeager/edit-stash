@@ -275,7 +275,7 @@ export function CommandPalette({
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-500/25"
           >
             <Compass className="h-3 w-3" />
-            Source Hub (26)
+            Source Hub ({CURATED_RESOURCE_SOURCES.length})
           </button>
           <button
             type="button"
