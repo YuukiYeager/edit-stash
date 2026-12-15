@@ -14,9 +14,15 @@ import {
   HardDriveDownload,
   CornerDownLeft,
   Volume2,
+  Compass,
+  ExternalLink,
 } from "lucide-react";
 import type { StashAsset } from "@/types/asset";
 import { CATEGORY_MAP } from "@/lib/categories";
+import {
+  CURATED_RESOURCE_SOURCES,
+  buildSourceSearchUrl,
+} from "@/lib/resource-sources";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -24,6 +30,7 @@ interface CommandPaletteProps {
   onClose: () => void;
   onSelectAsset: (asset: StashAsset) => void;
   onOpenQuickStash: () => void;
+  onOpenResourceHub: () => void;
   onToggleBatchMode: () => void;
   onExportBackup: () => void;
 }
@@ -34,6 +41,7 @@ export function CommandPalette({
   onClose,
   onSelectAsset,
   onOpenQuickStash,
+  onOpenResourceHub,
   onToggleBatchMode,
   onExportBackup,
 }: CommandPaletteProps) {
@@ -81,6 +89,15 @@ export function CommandPalette({
       })
       .slice(0, 14);
   }, [assets, query]);
+
+  const matchingSources = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return CURATED_RESOURCE_SOURCES.filter((s) => {
+      const hay = `${s.name} ${s.description} ${s.tags.join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 5);
+  }, [query]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -211,6 +228,17 @@ export function CommandPalette({
             type="button"
             onClick={() => {
               onClose();
+              onOpenResourceHub();
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-500/25"
+          >
+            <Compass className="h-3 w-3" />
+            Source Hub (26)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
               onToggleBatchMode();
             }}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-white/10"
@@ -233,12 +261,13 @@ export function CommandPalette({
 
         {/* Results List */}
         <div className="max-h-[52vh] overflow-y-auto p-2">
-          {results.length === 0 ? (
+          {results.length === 0 && matchingSources.length === 0 ? (
             <div className="py-10 text-center text-xs text-slate-500">
-              No assets matched &ldquo;{query}&rdquo;
+              No assets or sources matched &ldquo;{query}&rdquo;
             </div>
           ) : (
-            results.map((asset, idx) => {
+            <>
+              {results.map((asset, idx) => {
               const cat = CATEGORY_MAP[asset.category];
               const isSelected = idx === activeIndex;
               const isAudio =
@@ -334,7 +363,39 @@ export function CommandPalette({
                   </div>
                 </div>
               );
-            })
+            })}
+
+              {matchingSources.length > 0 && (
+                <div className="mt-2 border-t border-white/10 pt-2">
+                  <p className="px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                    Curated External Sources
+                  </p>
+                  {matchingSources.map((src) => (
+                    <a
+                      key={src.id}
+                      href={buildSourceSearchUrl(src, query)}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => onClose()}
+                      className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-slate-300 transition-colors hover:bg-white/[0.07] hover:text-white"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-white">
+                          {src.name}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-400">
+                          {src.description}
+                        </p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] text-amber-200">
+                        <ExternalLink className="h-3 w-3" />
+                        Open
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
 

@@ -6,7 +6,7 @@ import type {
   StashDatabase,
 } from "@/types/asset";
 
-export const CURRENT_DB_VERSION = 2;
+export const CURRENT_DB_VERSION = 3;
 
 export function createSeedCatalog(): StashDatabase {
   const now = new Date().toISOString();
@@ -280,6 +280,12 @@ export function createSeedCatalog(): StashDatabase {
   addSfx("demo-sfx-dundun", "Dramatic Plot Twist Chord", "dramatic-dun-dun.wav", 1.45, 69644, ["dramatic", "plot-twist", "meme", "chord"], "col-meme-vault", "Classic two-hit suspenseful plot twist sting.", "Pair with Plot Twist Stamp sticker.", false, 5);
   addSfx("demo-sfx-error", "Comedic Error Buzzer", "error-windows-buzz.wav", 0.5, 24044, ["error", "buzz", "fail", "meme"], "col-meme-vault", "Blunt wrong-answer fail buzzer for comedy edits.", "Great for fail compilations and red-X callouts.", false, 4);
   addSfx("demo-sfx-levelup", "Achievement Sparkle Chime", "level-up-sparkle.wav", 0.85, 40844, ["chime", "level-up", "gaming", "success"], "col-youtube-kit", "Bright uplifting arpeggio reward chime.", "Use on Mission Passed or milestone counters.", false, 4);
+  addSfx("demo-sfx-metalpipe", "Metal Pipe Falling Clang", "metal-pipe-clang.wav", 1.85, 88844, ["metal-pipe", "meme", "viral", "comedy"], "col-meme-vault", "Iconic viral hollow metallic pipe clang for chaotic meme cuts.", "Drop unexpectedly on sudden clumsy moments.", true, 5);
+  addSfx("demo-sfx-bonk", "Cartoon Bonk Head Hit", "bonk-cartoon-hit.wav", 0.48, 23084, ["bonk", "cartoon", "meme", "hit"], "col-meme-vault", "Hollow wooden cartoon bonk hit for comedy reactions.", "Pair with slight camera shake keyframes.", true, 5);
+  addSfx("demo-sfx-drumroll", "Suspense Drum Roll + Crash", "drum-roll-snare.wav", 1.9, 91244, ["drum-roll", "snare", "reveal", "comedy"], "col-youtube-kit", "Escalating snare drum roll building into a sharp reveal crash.", "Cut reveal graphic right at 1.55s crash transient.", false, 5);
+  addSfx("demo-sfx-airhorn", "MLG Hype Airhorn Blast", "airhorn-mlg-blast.wav", 1.15, 55244, ["airhorn", "hype", "meme", "gaming"], "col-meme-vault", "Classic energetic multi-tone hype airhorn blast.", "Trim quick 0.25s bursts in SFX Inspector for rapid-fire triple hits.", false, 4);
+  addSfx("demo-sfx-bruh", "Deep Bruh Bass Drop", "bruh-deep-drop.wav", 0.75, 36044, ["bruh", "meme", "deadpan", "shorts"], "col-meme-vault", "Low-end comedic downward formant drop for deadpan stares.", "Pair with monochrome Noir flash cut.", false, 4);
+  addSfx("demo-sfx-oof", "Retro Oof Impact Hit", "oof-retro-hit.wav", 0.38, 18284, ["oof", "retro", "gaming", "fail"], "col-meme-vault", "Snappy retro game fail impact hit for funny mistakes.", "Works great on fails and awkward moments.", false, 4);
 
   // ================= 22 CURATED GOOGLE FONTS =================
   addFont("demo-font-syne", "Syne", "Syne ExtraBold Display", "600;700;800", ["display", "headline", "thumbnail", "modern"], "col-type-pack", "Wide avant-garde geometric display font for bold intros.", "Tight tracking (-0.03em) looks killer on full-bleed titles.", true, 5);
@@ -304,6 +310,12 @@ export function createSeedCatalog(): StashDatabase {
   addFont("demo-font-caveat", "Caveat", "Caveat Aesthetic Script", "600;700", ["handwritten", "aesthetic", "polaroid", "vlog"], "col-cinema-grade", "Natural brush handwriting for Polaroid captions & journals.", "Pair with Polaroid Frame Matte overlay.", false, 4);
   addFont("demo-font-righteous", "Righteous", "Righteous Retro Pop", "", ["retro", "70s", "music", "podcast"], "col-type-pack", "Smooth retro-modern display face for podcasts & music edits.", "Pairs well with Warm Amber Light Leak.", false, 4);
   addFont("demo-font-unbounded", "Unbounded", "Unbounded Next-Gen Wide", "600;700;800", ["wide", "modern", "tech", "motion"], "col-type-pack", "Ultra-modern wide variable display font for motion design.", "Killer for title cards over Motion Blueprint Grid.", false, 5);
+  addFont("demo-font-luckiest", "Luckiest Guy", "Luckiest Guy Cartoon Meme", "", ["cartoon", "meme", "thumbnail", "fun"], "col-meme-vault", "Chunky playful cartoon display font for viral comedy thumbnails.", "Pair with bright yellow fill & thick black drop shadow.", true, 5);
+  addFont("demo-font-titan", "Titan One", "Titan One Bubble Pop", "", ["cartoon", "bubble", "shorts", "bold"], "col-type-pack", "Rounded ultra-bold fun font for Reels/TikTok captions & gaming.", "Looks super friendly with bouncy pop-in animation.", false, 5);
+  addFont("demo-font-creepster", "Creepster", "Creepster Horror Thriller", "", ["horror", "spooky", "halloween", "meme"], "col-meme-vault", "Dripping retro horror movie title font for creepy stories & parodies.", "Tint crimson red with slight vignette glow.", false, 4);
+  addFont("demo-font-blackops", "Black Ops One", "Black Ops One Tactical Stencil", "", ["military", "stencil", "gaming", "action"], "col-vfx-hud", "Heavy military stencil display typeface for action & FPS montages.", "Pair with Tactical Target HUD overlay.", false, 5);
+  addFont("demo-font-rubikglitch", "Rubik Glitch", "Rubik Glitch Cyber Distortion", "", ["glitch", "cyber", "horror", "vfx"], "col-vfx-hud", "Pre-glitched distorted display font for sudden plot twists.", "Flash over RGB Glitch Bars & Digital Glitch Burst SFX.", false, 5);
+  addFont("demo-font-silkscreen", "Silkscreen", "Silkscreen Crisp Pixel UI", "400;700", ["pixel", "retro", "8bit", "ui"], "col-meme-vault", "Ultra-legible retro pixel font for tiny HUD subtitles & game edits.", "Sharp even at small 14–18px caption sizes.", false, 4);
 
   // ================= 12 3D LUTs (.cube) =================
   addLut("demo-lut-teal-orange", "Teal & Orange Cinema", "teal-orange-cinema.cube", ["cinema", "blockbuster", "teal-orange", "rec709"], ["#0D9488", "#F59E0B", "#0F172A"], "Classic blockbuster grade pushing shadows teal & skin warm amber.", "Best at 65-80% intensity on Rec.709 footage.", true, 5);
@@ -356,6 +368,32 @@ export function createSeedCatalog(): StashDatabase {
   addVisual("demo-meme-hazard", "meme", "Caution Hazard Tape Strip", "warning-hazard-tape.svg", 1200, 220, "normal", ["warning", "tape", "caution", "banner"], "col-youtube-kit", "Bold yellow-black caution strip for disclaimers & intros.", "Animate horizontal slide across frame.", false, 4);
   addVisual("demo-meme-rewind", "meme", "VHS Neon << REWIND Graphic", "rewind-vhs-icon.svg", 900, 280, "normal", ["rewind", "vhs", "meme", "cut"], "col-meme-vault", "Retro neon blue rewind badge for flashback cuts.", "Pair with DJ Record Scratch Rewind SFX.", false, 5);
   addVisual("demo-meme-alert", "meme", "Streamer Clip Alert Pop-Up", "live-chat-alert-box.svg", 960, 280, "normal", ["stream", "alert", "gaming", "popup"], "col-youtube-kit", "Neon purple highlight alert card for gaming & stream edits.", "Pop in with YouTube Bubble Pop SFX.", false, 4);
+
+  // User-curated YouTube 100 Green Screen Memes Compilation (Directly playable inside Edit Stash!)
+  assets.push({
+    id: "curated-yt-100-greenscreen-memes",
+    title: "Kompilasi 100 Green Screen Memes (No Watermark)",
+    description: "Video kompilasi 100 green screen meme populer tanpa watermark siap potong & chroma key untuk editing.",
+    category: "meme",
+    source: "url",
+    fileName: "YouTube — 100 Green Screen Memes",
+    mimeType: "video/youtube",
+    mediaUrl: "https://www.youtube.com/watch?v=2G--pt5aZ5M",
+    externalUrl: "https://www.youtube.com/watch?v=2G--pt5aZ5M",
+    thumbnailUrl: "https://i.ytimg.com/vi/2G--pt5aZ5M/hqdefault.jpg",
+    tags: ["green-screen", "meme", "youtube", "no-watermark", "compilation", "chroma-key"],
+    collectionId: "col-meme-vault",
+    favorite: true,
+    rating: 5,
+    notes: "Buka di Inspector untuk tonton langsung & cek Safe-Zone 9:16 Reels/TikTok.",
+    meta: {
+      aspectRatio: "16:9",
+      embedProvider: "youtube",
+      embedId: "2G--pt5aZ5M",
+    },
+    createdAt: now,
+    updatedAt: now,
+  });
 
   // ================= 8 HD SAMPLE B-ROLL CLIPS =================
   addBroll("demo-broll-sample-url", "Cinema Action — For Bigger Blazes", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", "ForBiggerBlazes.mp4", 15, ["b-roll", "hd", "action", "cinema"], "col-youtube-kit", "Fast-paced HD cinema B-roll sample for testing hover scrub & LUT pacing.", "Hover card to scrub silently, or open Inspector for Safe-Zone checks.", true, 5);

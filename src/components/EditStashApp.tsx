@@ -28,6 +28,7 @@ import {
   Command,
   Download,
   Cloud,
+  Compass,
 } from "lucide-react";
 import type {
   AssetCategory,
@@ -36,11 +37,13 @@ import type {
   StashStats,
 } from "@/types/asset";
 import { ASSET_CATEGORIES, formatBytes } from "@/lib/categories";
+import { CURATED_RESOURCE_SOURCES } from "@/lib/resource-sources";
 import { AssetCard } from "./AssetCard";
 import { QuickStashModal } from "./QuickStashModal";
 import { AssetInspector } from "./AssetInspector";
 import { CommandPalette } from "./CommandPalette";
 import { BrandLogo } from "./BrandLogo";
+import { ResourceHubView } from "./ResourceHubView";
 
 interface EditStashAppProps {
   initialAssets: StashAsset[];
@@ -82,6 +85,7 @@ export function EditStashApp({
     useState<StashCollection[]>(initialCollections);
 
   // Filters & view state
+  const [activeView, setActiveView] = useState<"vault" | "sources">("vault");
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<AssetCategory | "all">(
     "all"
@@ -598,6 +602,7 @@ export function EditStashApp({
           <button
             type="button"
             onClick={() => {
+              setActiveView("vault");
               setActiveCategory("all");
               setActiveCollectionId(null);
               setFavoritesOnly(false);
@@ -605,7 +610,10 @@ export function EditStashApp({
               setMobileMenuOpen(false);
             }}
             className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
-              activeCategory === "all" && !activeCollectionId && !favoritesOnly
+              activeView === "vault" &&
+              activeCategory === "all" &&
+              !activeCollectionId &&
+              !favoritesOnly
                 ? "bg-white/[0.09] text-white"
                 : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
             }`}
@@ -622,11 +630,33 @@ export function EditStashApp({
           <button
             type="button"
             onClick={() => {
+              setActiveView("sources");
+              setMobileMenuOpen(false);
+            }}
+            className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+              activeView === "sources"
+                ? "border border-rose-500/35 bg-rose-500/15 text-rose-100"
+                : "text-slate-300 hover:bg-white/[0.04] hover:text-white"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <Compass className="h-4 w-4 text-amber-400" />
+              Source Hub &amp; Hunt
+            </span>
+            <span className="font-mono text-[11px] text-amber-300">
+              {CURATED_RESOURCE_SOURCES.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveView("vault");
               setFavoritesOnly((v) => !v);
               setMobileMenuOpen(false);
             }}
             className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
-              favoritesOnly
+              activeView === "vault" && favoritesOnly
                 ? "border border-amber-500/30 bg-amber-500/15 text-amber-200"
                 : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
             }`}
@@ -654,11 +684,12 @@ export function EditStashApp({
                 key={cat.id}
                 type="button"
                 onClick={() => {
+                  setActiveView("vault");
                   setActiveCategory(isActive ? "all" : cat.id);
                   setMobileMenuOpen(false);
                 }}
                 className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
-                  isActive
+                  activeView === "vault" && isActive
                     ? "bg-white/[0.1] text-white"
                     : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
                 }`}
@@ -750,6 +781,7 @@ export function EditStashApp({
                 <button
                   type="button"
                   onClick={() => {
+                    setActiveView("vault");
                     setActiveCollectionId(isActive ? null : col.id);
                     setMobileMenuOpen(false);
                   }}
@@ -890,7 +922,24 @@ export function EditStashApp({
             <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
+                onClick={() =>
+                  setActiveView((v) => (v === "sources" ? "vault" : "sources"))
+                }
+                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-colors ${
+                  activeView === "sources"
+                    ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
+                    : "border-white/[0.09] bg-[#11141C] text-slate-300 hover:bg-white/10 hover:text-white"
+                }`}
+                title="Browse 26 Curated Font, SFX, Meme & Green Screen Sources"
+              >
+                <Compass className="h-3.5 w-3.5 text-amber-400" />
+                <span className="hidden sm:inline">Sources</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => {
+                  setActiveView("vault");
                   if (selectionMode) {
                     setSelectionMode(false);
                     setSelectedIds([]);
@@ -983,58 +1032,73 @@ export function EditStashApp({
           </div>
 
           {/* Horizontal Scrollable Category Strip (Mobile-Friendly) + Live Font Tester */}
-          <div className="flex flex-col gap-2 border-t border-white/[0.05] px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-4 lg:px-6">
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
-              <button
-                type="button"
-                onClick={() => setActiveCategory("all")}
-                className={`shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                  activeCategory === "all"
-                    ? "bg-white text-slate-950"
-                    : "bg-white/[0.05] text-slate-400 hover:bg-white/[0.1] hover:text-slate-200"
-                }`}
-              >
-                All ({stats.totalAssets})
-              </button>
-              {ASSET_CATEGORIES.map((cat) => (
+          {activeView === "vault" && (
+            <div className="flex flex-col gap-2 border-t border-white/[0.05] px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-4 lg:px-6">
+              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
                 <button
-                  key={cat.id}
                   type="button"
-                  onClick={() =>
-                    setActiveCategory(activeCategory === cat.id ? "all" : cat.id)
-                  }
-                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
-                    activeCategory === cat.id
-                      ? cat.badgeClass
-                      : "border-transparent bg-white/[0.04] text-slate-400 hover:bg-white/[0.09] hover:text-slate-200"
+                  onClick={() => setActiveCategory("all")}
+                  className={`shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                    activeCategory === "all"
+                      ? "bg-white text-slate-950"
+                      : "bg-white/[0.05] text-slate-400 hover:bg-white/[0.1] hover:text-slate-200"
                   }`}
                 >
-                  <span className={`h-1.5 w-1.5 rounded-full ${cat.dotClass}`} />
-                  {cat.shortLabel}
+                  All ({stats.totalAssets})
                 </button>
-              ))}
-            </div>
-
-            {showFontBar && (
-              <div className="flex items-center gap-2">
-                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase text-sky-300">
-                  <Type className="h-3 w-3" />
-                  Font:
-                </span>
-                <input
-                  type="text"
-                  value={fontSampleText}
-                  onChange={(e) => setFontSampleText(e.target.value)}
-                  placeholder="Live preview text..."
-                  className="w-full rounded-lg border border-sky-500/30 bg-[#0D131F] px-2.5 py-1 text-xs text-sky-100 placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-48 lg:w-56"
-                />
+                {ASSET_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() =>
+                      setActiveCategory(activeCategory === cat.id ? "all" : cat.id)
+                    }
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      activeCategory === cat.id
+                        ? cat.badgeClass
+                        : "border-transparent bg-white/[0.04] text-slate-400 hover:bg-white/[0.09] hover:text-slate-200"
+                    }`}
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full ${cat.dotClass}`} />
+                    {cat.shortLabel}
+                  </button>
+                ))}
               </div>
-            )}
-          </div>
+
+              {showFontBar && (
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase text-sky-300">
+                    <Type className="h-3 w-3" />
+                    Font:
+                  </span>
+                  <input
+                    type="text"
+                    value={fontSampleText}
+                    onChange={(e) => setFontSampleText(e.target.value)}
+                    placeholder="Live preview text..."
+                    className="w-full rounded-lg border border-sky-500/30 bg-[#0D131F] px-2.5 py-1 text-xs text-sky-100 placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-48 lg:w-56"
+                  />
+                </div>
+              )}
+            </div>
+          )}
         </header>
 
-        {/* Main Workspace Grid */}
+        {/* Main Workspace Grid or Curated Source Hub */}
         <main className="flex-1 px-3 py-4 pb-28 sm:px-4 sm:py-5 lg:px-6">
+          {activeView === "sources" ? (
+            <ResourceHubView
+              onOpenAssetById={(id) => {
+                setSelectedAssetId(id);
+              }}
+              onQuickStashUrl={(url) => {
+                setDroppedFiles([]);
+                setPastedUrl(url);
+                setQuickStashOpen(true);
+              }}
+            />
+          ) : (
+            <>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-base font-bold tracking-tight text-white sm:text-lg">
@@ -1197,6 +1261,8 @@ export function EditStashApp({
               )}
             </>
           )}
+            </>
+          )}
         </main>
       </div>
 
@@ -1312,7 +1378,11 @@ export function EditStashApp({
           setPastedUrl("");
           setQuickStashOpen(true);
         }}
-        onToggleBatchMode={() => setSelectionMode((v) => !v)}
+        onOpenResourceHub={() => setActiveView("sources")}
+        onToggleBatchMode={() => {
+          setActiveView("vault");
+          setSelectionMode((v) => !v);
+        }}
         onExportBackup={handleExportBackup}
       />
 

@@ -320,6 +320,73 @@ synth("level-up-sparkle.wav", 0.85, (t) => {
   return Math.tanh(out * 0.95);
 }, 24);
 
+// 6 Additional Viral Meme & Comedy SFX (Tuna / Myinstants / Free Sounds style)
+synth("metal-pipe-clang.wav", 1.85, (t, _u, _i, rng) => {
+  const partials = [487, 742, 1138, 1689, 2310, 3145, 4210];
+  let clang = 0;
+  for (let p = 0; p < partials.length; p++) {
+    const decay = Math.exp(-t * (1.5 + p * 0.65));
+    clang += Math.sin(2 * Math.PI * partials[p] * t) * decay * (0.45 / (1 + p * 0.22));
+  }
+  const strike = rng() * Math.exp(-t * 95) * 0.9;
+  const att = t < 0.003 ? t / 0.003 : 1;
+  return Math.tanh((clang * 1.9 + strike) * att);
+}, 25);
+
+synth("bonk-cartoon-hit.wav", 0.48, (t, u, _i, rng, s) => {
+  const freq = 290 + 210 * Math.exp(-t * 16) - 90 * u;
+  s.phase += (2 * Math.PI * Math.max(110, freq)) / SR;
+  const hollow = Math.sin(s.phase) * 0.7 + Math.sin(s.phase * 2.42) * 0.35;
+  const thwack = rng() * Math.exp(-t * 110) * 0.5;
+  const env = (t < 0.004 ? t / 0.004 : 1) * Math.exp(-t * 8.5);
+  return Math.tanh((hollow + thwack) * env * 1.5);
+}, 26);
+
+synth("drum-roll-snare.wav", 1.9, (t, u, _i, rng) => {
+  const rate = 16 + u * 12;
+  const hitPhase = (t * rate) % 1;
+  const hitEnv = Math.exp(-hitPhase * 10);
+  const snare = rng() * 0.72 + Math.sin(2 * Math.PI * 195 * t) * 0.35;
+  const crescendo = 0.28 + Math.pow(u, 1.4) * 0.72;
+  const finalCrash =
+    t > 1.55
+      ? (rng() * 0.8 + Math.sin(2 * Math.PI * 130 * (t - 1.55)) * 0.45) *
+        Math.exp(-(t - 1.55) * 5.2)
+      : 0;
+  return Math.tanh((t <= 1.55 ? snare * hitEnv * crescendo : finalCrash) * 1.25);
+}, 27);
+
+synth("airhorn-mlg-blast.wav", 1.15, (t, u) => {
+  const f1 = 442 + Math.sin(t * 28) * 3;
+  const f2 = 556 + Math.sin(t * 24) * 3;
+  const f3 = 661;
+  const saw = (f) => 2 * ((f * t) % 1) - 1;
+  const horn = (saw(f1) + saw(f2) * 0.85 + saw(f3) * 0.7) * 0.38;
+  const env = (t < 0.015 ? t / 0.015 : 1) * (u > 0.82 ? (1 - u) / 0.18 : 1);
+  return Math.tanh(horn * 1.65) * env * 0.86;
+}, 28);
+
+synth("bruh-deep-drop.wav", 0.75, (t, u, _i, _rng, s) => {
+  const freq = 115 * Math.pow(0.58, u);
+  s.phase += (2 * Math.PI * freq) / SR;
+  const formant =
+    Math.sin(s.phase) * 0.6 +
+    Math.sin(s.phase * 2) * 0.38 +
+    Math.sin(s.phase * 3) * 0.25 +
+    Math.sin(s.phase * 5) * 0.14;
+  const env = (t < 0.025 ? t / 0.025 : 1) * Math.exp(-t * 2.8);
+  return Math.tanh(formant * 1.4) * env;
+}, 29);
+
+synth("oof-retro-hit.wav", 0.38, (t, u, _i, rng, s) => {
+  const freq = 260 * Math.pow(0.45, u);
+  s.phase += (2 * Math.PI * freq) / SR;
+  const body = Math.sin(s.phase) * 0.75 + Math.sin(s.phase * 1.98) * 0.3;
+  const pop = rng() * Math.exp(-t * 70) * 0.35;
+  const env = (t < 0.008 ? t / 0.008 : 1) * Math.exp(-t * 7.2);
+  return Math.tanh((body + pop) * env * 1.45);
+}, 30);
+
 // ---- 2. 12 .cube 3D LUTs (9x9x9 Adobe spec) ----
 function writeCubeLut(filePath, title, size, transformFn) {
   const lines = [
