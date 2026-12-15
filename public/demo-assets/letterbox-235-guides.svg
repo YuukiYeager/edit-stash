@@ -2,10 +2,8 @@
   <rect x="0" y="0" width="1920" height="132" fill="#000000"/>
   <rect x="0" y="948" width="1920" height="132" fill="#000000"/>
   <g stroke="#F8FAFC" stroke-opacity="0.32" stroke-width="2" stroke-dasharray="10 10">
-    <line x1="640" y1="132" x2="640" y2="948"/>
-    <line x1="1280" y1="132" x2="1280" y2="948"/>
-    <line x1="0" y1="404" x2="1920" y2="404"/>
-    <line x1="0" y1="676" x2="1920" y2="676"/>
+    <line x1="640" y1="132" x2="640" y2="948"/><line x1="1280" y1="132" x2="1280" y2="948"/>
+    <line x1="0" y1="404" x2="1920" y2="404"/><line x1="0" y1="676" x2="1920" y2="676"/>
   </g>
   <text x="56" y="84" fill="#94A3B8" font-family="monospace" font-size="30" letter-spacing="3">2.35:1 ANAMORPHIC MATTE GUIDE</text>
 </svg>

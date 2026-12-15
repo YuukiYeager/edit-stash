@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <circle cx="800" cy="450" r="240" stroke="#22D3EE" stroke-width="3" stroke-dasharray="28 16" stroke-opacity="0.85"/>
+  <circle cx="800" cy="450" r="160" stroke="#22D3EE" stroke-width="2" stroke-opacity="0.5"/>
+  <circle cx="800" cy="450" r="12" stroke="#F43F5E" stroke-width="3"/>
+  <g stroke="#22D3EE" stroke-width="3">
+    <line x1="480" y1="450" x2="620" y2="450"/><line x1="980" y1="450" x2="1120" y2="450"/>
+    <line x1="800" y1="150" x2="800" y2="270"/><line x1="800" y1="630" x2="800" y2="750"/>
+  </g>
+  <text x="1060" y="340" fill="#22D3EE" font-family="monospace" font-size="28" font-weight="700">LOCKED // 98.4%</text>
+  <text x="1060" y="378" fill="#94A3B8" font-family="monospace" font-size="22">DIST 42.8M · TRACK ON</text>
+</svg>

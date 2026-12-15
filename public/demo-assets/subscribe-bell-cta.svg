@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 260">
+  <rect x="30" y="40" width="1040" height="180" rx="90" fill="#0F172A" fill-opacity="0.95" stroke="#334155" stroke-width="4"/>
+  <circle cx="122" cy="130" r="56" fill="#E11D48"/>
+  <polygon points="108,104 152,130 108,156" fill="#FFFFFF"/>
+  <text x="210" y="118" fill="#F8FAFC" font-family="sans-serif" font-size="44" font-weight="800">YOUR CHANNEL</text>
+  <text x="210" y="164" fill="#94A3B8" font-family="sans-serif" font-size="28" font-weight="500">New edits &amp; tutorials every week</text>
+  <rect x="700" y="84" width="230" height="92" rx="46" fill="#DC2626"/>
+  <text x="740" y="142" fill="#FFFFFF" font-family="sans-serif" font-size="30" font-weight="800">SUBSCRIBE</text>
+  <circle cx="990" cy="130" r="44" fill="#1E293B" stroke="#FACC15" stroke-width="3"/>
+  <path d="M990 104 C978 104 970 113 970 126 V140 L962 148 H1018 L1010 140 V126 C1010 113 1002 104 990 104 Z" fill="#FACC15"/>
+</svg>

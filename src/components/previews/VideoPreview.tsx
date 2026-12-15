@@ -14,6 +14,7 @@ import {
 import type { StashAsset } from "@/types/asset";
 import { formatDuration } from "@/lib/categories";
 import { applyChromaKeyToImageData } from "@/lib/color-palette";
+import { useInView } from "@/lib/use-in-view";
 import { SafeZoneGuides, type SafeZoneMode } from "./SafeZoneGuides";
 
 interface VideoPreviewProps {
@@ -24,6 +25,7 @@ interface VideoPreviewProps {
 type ChromaKeyMode = "off" | "green" | "blue";
 
 export function VideoPreview({ asset, mode }: VideoPreviewProps) {
+  const { ref: containerRef, inView } = useInView(mode === "card", "200px");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const keyCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -220,6 +222,7 @@ export function VideoPreview({ asset, mode }: VideoPreviewProps) {
 
   return (
     <div
+      ref={containerRef}
       className={`relative w-full overflow-hidden bg-black ${
         mode === "inspector"
           ? "rounded-xl border border-white/10"
@@ -240,12 +243,12 @@ export function VideoPreview({ asset, mode }: VideoPreviewProps) {
 
         <video
           ref={videoRef}
-          src={asset.mediaUrl}
+          src={inView ? asset.mediaUrl : undefined}
           crossOrigin="anonymous"
           muted={isMuted}
           loop={isLoop}
           playsInline
-          preload="metadata"
+          preload={mode === "inspector" ? "metadata" : isHovered ? "auto" : "metadata"}
           onLoadedMetadata={(e) => {
             const d = e.currentTarget.duration;
             if (d && !Number.isNaN(d)) setDuration(d);

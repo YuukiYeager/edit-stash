@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260">
-  <defs>
-    <linearGradient id="arrowFill" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#D4B483"/>
-      <stop offset="100%" stop-color="#F6E7CB"/>
-    </linearGradient>
-  </defs>
-  <path d="M220 35 L78 130 L220 225 L220 175 L880 175 L850 130 L880 85 L220 85 Z" fill="url(#arrowFill)" stroke="#1E140B" stroke-width="10" stroke-linejoin="round"/>
+  <defs><linearGradient id="af" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#D4B483"/><stop offset="100%" stop-color="#F6E7CB"/></linearGradient></defs>
+  <path d="M220 35 L78 130 L220 225 L220 175 L880 175 L850 130 L880 85 L220 85 Z" fill="url(#af)" stroke="#1E140B" stroke-width="10" stroke-linejoin="round"/>
   <text x="242" y="150" fill="#1E140B" font-family="Georgia, serif" font-size="60" font-style="italic" font-weight="700" letter-spacing="2">To Be Continued</text>
 </svg>

@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="none">
   <g stroke="#F8FAFC" stroke-width="4" stroke-opacity="0.9">
-    <path d="M90 190 V90 H190"/>
-    <path d="M1830 190 V90 H1730"/>
-    <path d="M90 890 V990 H190"/>
-    <path d="M1830 890 V990 H1730"/>
+    <path d="M90 190 V90 H190"/><path d="M1830 190 V90 H1730"/>
+    <path d="M90 890 V990 H190"/><path d="M1830 890 V990 H1730"/>
   </g>
   <g stroke="#F8FAFC" stroke-width="2" stroke-opacity="0.45">
-    <line x1="920" y1="540" x2="1000" y2="540"/>
-    <line x1="960" y1="500" x2="960" y2="580"/>
+    <line x1="920" y1="540" x2="1000" y2="540"/><line x1="960" y1="500" x2="960" y2="580"/>
     <rect x="240" y="160" width="1440" height="760" stroke-dasharray="14 14"/>
   </g>
   <circle cx="155" cy="145" r="14" fill="#EF4444"/>

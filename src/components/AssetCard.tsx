@@ -27,7 +27,7 @@ interface AssetCardProps {
   onTagClick: (tag: string) => void;
 }
 
-export function AssetCard({
+export const AssetCard = React.memo(function AssetCard({
   asset,
   compact = false,
   selected = false,
@@ -253,4 +253,4 @@ export function AssetCard({
       </div>
     </article>
   );
-}
+});

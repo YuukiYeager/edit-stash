@@ -5,6 +5,7 @@ import { Play, Pause, Repeat, Volume2, Scissors, RotateCcw } from "lucide-react"
 import type { StashAsset } from "@/types/asset";
 import { formatDuration } from "@/lib/categories";
 import { exportTrimmedWavBlob } from "@/lib/audio-utils";
+import { useInView } from "@/lib/use-in-view";
 
 interface AudioWaveformPreviewProps {
   asset: StashAsset;
@@ -13,6 +14,20 @@ interface AudioWaveformPreviewProps {
 
 const AUDIO_EVENT = "edit-stash:audio-play";
 const peaksCache = new Map<string, number[]>();
+let sharedAudioCtx: AudioContext | null = null;
+
+function getSharedAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return null;
+    sharedAudioCtx = new AudioCtx();
+  }
+  return sharedAudioCtx;
+}
 
 function generateFallbackPeaks(seedStr: string, bars: number): number[] {
   let hash = 2166136261;
@@ -33,6 +48,7 @@ function generateFallbackPeaks(seedStr: string, bars: number): number[] {
 }
 
 export function AudioWaveformPreview({ asset, mode }: AudioWaveformPreviewProps) {
+  const { ref: containerRef, inView } = useInView(mode === "card", "240px");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const decodedBufferRef = useRef<AudioBuffer | null>(null);
@@ -88,8 +104,9 @@ export function AudioWaveformPreview({ asset, mode }: AudioWaveformPreviewProps)
     if ("mozPreservesPitch" in audio) audio.mozPreservesPitch = false;
   }, [playbackRate]);
 
-  // Decode real audio peaks & retain AudioBuffer in inspector for instant WAV trim export
+  // Decode real audio peaks lazily when visible & reuse a single shared AudioContext
   useEffect(() => {
+    if (!inView) return;
     const cacheKey = `${asset.mediaUrl}:${barsCount}`;
     if (peaksCache.has(cacheKey) && mode === "card") {
       setPeaks(peaksCache.get(cacheKey)!);
@@ -104,17 +121,10 @@ export function AudioWaveformPreview({ asset, mode }: AudioWaveformPreviewProps)
         const res = await fetch(asset.mediaUrl, { signal: controller.signal });
         if (!res.ok) return;
         const arrayBuf = await res.arrayBuffer();
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext })
-            .webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        const ctx = getSharedAudioContext();
+        if (!ctx) return;
         const audioBuffer = await ctx.decodeAudioData(arrayBuf.slice(0));
-        if (cancelled) {
-          ctx.close().catch(() => {});
-          return;
-        }
+        if (cancelled) return;
         if (mode === "inspector") {
           decodedBufferRef.current = audioBuffer;
           setCanExportWav(true);
@@ -139,7 +149,6 @@ export function AudioWaveformPreview({ asset, mode }: AudioWaveformPreviewProps)
           setPeaks(normalized);
           if (audioBuffer.duration) setDuration(audioBuffer.duration);
         }
-        ctx.close().catch(() => {});
       } catch {
         // Fallback peaks remain active for CORS external streams
       }
@@ -150,7 +159,7 @@ export function AudioWaveformPreview({ asset, mode }: AudioWaveformPreviewProps)
       cancelled = true;
       controller.abort();
     };
-  }, [asset.mediaUrl, barsCount, mode]);
+  }, [asset.mediaUrl, barsCount, mode, inView]);
 
   // Single-active audio sync
   useEffect(() => {
@@ -309,6 +318,7 @@ export function AudioWaveformPreview({ asset, mode }: AudioWaveformPreviewProps)
 
   return (
     <div
+      ref={containerRef}
       className={`relative flex w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0A1312] via-[#0C1016] to-[#0A0C12] ${
         mode === "inspector"
           ? "rounded-xl border border-emerald-500/20 p-4 gap-3.5"
@@ -317,9 +327,9 @@ export function AudioWaveformPreview({ asset, mode }: AudioWaveformPreviewProps)
     >
       <audio
         ref={audioRef}
-        src={asset.mediaUrl}
+        src={inView ? asset.mediaUrl : undefined}
         loop={isLoop}
-        preload="metadata"
+        preload="none"
         onLoadedMetadata={(e) => {
           const d = e.currentTarget.duration;
           if (d && !Number.isNaN(d)) setDuration(d);

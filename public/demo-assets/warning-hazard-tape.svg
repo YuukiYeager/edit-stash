@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220">
+  <defs><pattern id="haz" width="80" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="40" height="80" fill="#FACC15"/><rect x="40" width="40" height="80" fill="#09090B"/></pattern></defs>
+  <rect x="0" y="20" width="1200" height="180" fill="url(#haz)"/>
+  <rect x="240" y="60" width="720" height="100" rx="8" fill="#09090B"/>
+  <text x="600" y="128" text-anchor="middle" fill="#FACC15" font-family="monospace" font-size="52" font-weight="900" letter-spacing="6">CAUTION · HEAVY EDIT</text>
+</svg>

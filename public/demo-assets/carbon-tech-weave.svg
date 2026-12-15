@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs><pattern id="cf" width="24" height="24" patternUnits="userSpaceOnUse">
+    <rect width="24" height="24" fill="#0D0F14"/>
+    <rect x="0" y="0" width="12" height="12" fill="#181C26"/><rect x="12" y="12" width="12" height="12" fill="#181C26"/>
+    <path d="M0 12 L12 0 M12 24 L24 12" stroke="#334155" stroke-width="1.5" stroke-opacity="0.5"/>
+  </pattern></defs>
+  <rect width="600" height="600" fill="url(#cf)"/>
+</svg>

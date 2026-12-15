@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#181B26"/>
+      <stop offset="100%" stop-color="#07080B"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="50%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+  </defs>
+  <!-- Studio rounded badge -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" stroke="#E11D48" stroke-opacity="0.55" stroke-width="2.5"/>
+  <!-- Stacked Vault Layers (Bottom & Mid) -->
+  <path d="M16 42.5L32 50.5L48 42.5" stroke="#38BDF8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+  <path d="M16 34.5L32 42.5L48 34.5" stroke="#F8FAFC" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.9"/>
+  <!-- Top Stash Diamond with Play Cutout -->
+  <path d="M32 12L50 21.5L32 31L14 21.5L32 12Z" fill="url(#accent)"/>
+  <path d="M29.5 17.5L37.5 21.5L29.5 25.5V17.5Z" fill="#FFF1F2"/>
+</svg>

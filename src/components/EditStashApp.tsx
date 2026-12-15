@@ -40,6 +40,7 @@ import { AssetCard } from "./AssetCard";
 import { QuickStashModal } from "./QuickStashModal";
 import { AssetInspector } from "./AssetInspector";
 import { CommandPalette } from "./CommandPalette";
+import { BrandLogo } from "./BrandLogo";
 
 interface EditStashAppProps {
   initialAssets: StashAsset[];
@@ -94,6 +95,7 @@ export function EditStashApp({
     "newest"
   );
   const [compactGrid, setCompactGrid] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(24);
   const [fontSampleText, setFontSampleText] = useState(
     "CINEMATIC EDIT STASH 24FPS"
   );
@@ -122,6 +124,7 @@ export function EditStashApp({
   const [toast, setToast] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const importBackupInputRef = useRef<HTMLInputElement | null>(null);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -336,12 +339,61 @@ export function EditStashApp({
     [assets, selectedAssetId]
   );
 
-  const toggleBatchSelect = (id: string) => {
+  // Reset visible window whenever filters change
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [search, activeCategory, activeCollectionId, favoritesOnly, activeTag, sortBy]);
+
+  // Progressive auto-load more on scroll for smooth 60fps with 90+ assets
+  useEffect(() => {
+    const node = loadMoreRef.current;
+    if (!node || visibleCount >= filteredAssets.length) return;
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleCount((prev) => Math.min(filteredAssets.length, prev + 24));
+        }
+      },
+      { rootMargin: "320px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visibleCount, filteredAssets.length]);
+
+  const visibleAssets = useMemo(
+    () => filteredAssets.slice(0, visibleCount),
+    [filteredAssets, visibleCount]
+  );
+
+  // Popular tags in current view for 1-click discovery
+  const popularTags = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const a of filteredAssets) {
+      for (const t of a.tags) {
+        counts.set(t, (counts.get(t) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([tag, count]) => ({ tag, count }));
+  }, [filteredAssets]);
+
+  const handleSelectAsset = useCallback((a: StashAsset) => {
+    setSelectedAssetId(a.id);
+  }, []);
+
+  const handleTagClick = useCallback((tag: string) => {
+    setActiveTag((prev) => (prev === tag ? null : tag));
+  }, []);
+
+  const toggleBatchSelect = useCallback((id: string) => {
     setSelectionMode(true);
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
-  };
+  }, []);
 
   const handleExportZip = async () => {
     if (selectedIds.length === 0) return;
@@ -430,7 +482,7 @@ export function EditStashApp({
     }
   };
 
-  const handleToggleFavorite = async (asset: StashAsset) => {
+  const handleToggleFavorite = useCallback(async (asset: StashAsset) => {
     setAssets((prev) =>
       prev.map((a) => (a.id === asset.id ? { ...a, favorite: !a.favorite } : a))
     );
@@ -445,7 +497,7 @@ export function EditStashApp({
         prev.map((a) => (a.id === asset.id ? data.asset : a))
       );
     }
-  };
+  }, []);
 
   const handleCreateCollection = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -491,9 +543,7 @@ export function EditStashApp({
       {/* Brand Header */}
       <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-rose-600 to-rose-500 text-white shadow-[0_0_20px_rgba(225,29,72,0.35)]">
-            <Layers className="h-4.5 w-4.5" />
-          </div>
+          <BrandLogo className="h-9 w-9 shrink-0 drop-shadow-[0_0_12px_rgba(225,29,72,0.35)]" />
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-sm font-bold tracking-tight text-white">
@@ -812,6 +862,7 @@ export function EditStashApp({
             >
               <Menu className="h-4 w-4" />
             </button>
+            <BrandLogo className="h-8 w-8 shrink-0 lg:hidden" />
 
             {/* Search Input + Raycast Palette Trigger */}
             <div className="relative min-w-[160px] flex-1">
@@ -1029,6 +1080,29 @@ export function EditStashApp({
             </p>
           </div>
 
+          {/* Popular Quick-Tag Chips */}
+          {popularTags.length > 0 && (
+            <div className="no-scrollbar mb-4 flex items-center gap-1.5 overflow-x-auto pb-1">
+              <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-slate-500 mr-1">
+                Quick Tags:
+              </span>
+              {popularTags.map(({ tag, count }) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => handleTagClick(tag)}
+                  className={`shrink-0 cursor-pointer rounded-md border px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                    activeTag === tag
+                      ? "border-rose-500/60 bg-rose-500/20 text-rose-200"
+                      : "border-white/[0.08] bg-white/[0.03] text-slate-400 hover:border-white/20 hover:bg-white/[0.08] hover:text-slate-200"
+                  }`}
+                >
+                  #{tag} <span className="text-slate-500">{count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Asset Grid */}
           {filteredAssets.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-[#0D0F14] px-6 py-16 text-center">
@@ -1071,29 +1145,57 @@ export function EditStashApp({
               </div>
             </div>
           ) : (
-            <div
-              className={`grid gap-3.5 sm:gap-4 ${
-                compactGrid
-                  ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
-                  : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
-              }`}
-            >
-              {filteredAssets.map((asset) => (
-                <AssetCard
-                  key={asset.id}
-                  asset={asset}
-                  compact={compactGrid}
-                  selected={selectedAssetId === asset.id}
-                  selectionMode={selectionMode}
-                  batchSelected={selectedIds.includes(asset.id)}
-                  fontSampleText={fontSampleText}
-                  onSelect={(a) => setSelectedAssetId(a.id)}
-                  onToggleBatchSelect={toggleBatchSelect}
-                  onToggleFavorite={handleToggleFavorite}
-                  onTagClick={(tag) => setActiveTag(tag)}
-                />
-              ))}
-            </div>
+            <>
+              <div
+                className={`grid gap-3.5 sm:gap-4 ${
+                  compactGrid
+                    ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+                    : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+                }`}
+              >
+                {visibleAssets.map((asset) => (
+                  <AssetCard
+                    key={asset.id}
+                    asset={asset}
+                    compact={compactGrid}
+                    selected={selectedAssetId === asset.id}
+                    selectionMode={selectionMode}
+                    batchSelected={selectedIds.includes(asset.id)}
+                    fontSampleText={fontSampleText}
+                    onSelect={handleSelectAsset}
+                    onToggleBatchSelect={toggleBatchSelect}
+                    onToggleFavorite={handleToggleFavorite}
+                    onTagClick={handleTagClick}
+                  />
+                ))}
+              </div>
+
+              {visibleCount < filteredAssets.length && (
+                <div
+                  ref={loadMoreRef}
+                  className="mt-6 flex flex-wrap items-center justify-center gap-2.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVisibleCount((prev) =>
+                        Math.min(filteredAssets.length, prev + 24)
+                      )
+                    }
+                    className="cursor-pointer rounded-xl border border-white/15 bg-[#13161E] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:border-white/30 hover:bg-[#1A1F2B]"
+                  >
+                    Load More ({filteredAssets.length - visibleCount} remaining)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(filteredAssets.length)}
+                    className="cursor-pointer rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    Show All {filteredAssets.length}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </main>
       </div>

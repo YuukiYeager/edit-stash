@@ -1,0 +1,375 @@
+import type {
+  AssetCategory,
+  PreviewBlendMode,
+  StashAsset,
+  StashCollection,
+  StashDatabase,
+} from "@/types/asset";
+
+export const CURRENT_DB_VERSION = 2;
+
+export function createSeedCatalog(): StashDatabase {
+  const now = new Date().toISOString();
+
+  const collections: StashCollection[] = [
+    {
+      id: "col-youtube-kit",
+      name: "YouTube Creator Kit",
+      description: "Core transitions, CTAs, lower thirds, and impact hits",
+      color: "#E11D48",
+      createdAt: now,
+    },
+    {
+      id: "col-sfx-foley",
+      name: "SFX & Transitions",
+      description: "Whooshes, risers, booms, clicks, glitches, and foley beds",
+      color: "#10B981",
+      createdAt: now,
+    },
+    {
+      id: "col-cinema-grade",
+      name: "Cinema Look & Color",
+      description: "3D .cube LUTs, 35mm/16mm grain, and anamorphic optics",
+      color: "#F59E0B",
+      createdAt: now,
+    },
+    {
+      id: "col-meme-vault",
+      name: "Viral Shorts & Memes",
+      description: "Reaction sounds, comic stickers, arrows, and parody graphics",
+      color: "#A855F7",
+      createdAt: now,
+    },
+    {
+      id: "col-vfx-hud",
+      name: "VFX, HUD & Motion",
+      description: "Camera HUDs, VHS dates, glitch bars, flares, and light leaks",
+      color: "#06B6D4",
+      createdAt: now,
+    },
+    {
+      id: "col-type-pack",
+      name: "Thumbnail & Title Fonts",
+      description: "Curated display, captions, serif cinema, and HUD mono fonts",
+      color: "#38BDF8",
+      createdAt: now,
+    },
+  ];
+
+  const assets: StashAsset[] = [];
+
+  const addSfx = (
+    id: string,
+    title: string,
+    file: string,
+    duration: number,
+    bytes: number,
+    tags: string[],
+    collectionId: string,
+    description: string,
+    notes: string,
+    favorite = false,
+    rating = 4
+  ) => {
+    assets.push({
+      id,
+      title,
+      description,
+      category: "sfx",
+      source: "demo",
+      fileName: file,
+      mimeType: "audio/wav",
+      fileSize: bytes,
+      mediaUrl: `/demo-assets/${file}`,
+      tags,
+      collectionId,
+      favorite,
+      rating,
+      notes,
+      meta: {
+        duration,
+        sampleRate: 24000,
+        channels: 1,
+        codec: "PCM 16-bit WAV",
+      },
+      createdAt: now,
+      updatedAt: now,
+    });
+  };
+
+  const addFont = (
+    id: string,
+    family: string,
+    title: string,
+    weights: string,
+    tags: string[],
+    collectionId: string,
+    description: string,
+    notes: string,
+    favorite = false,
+    rating = 4
+  ) => {
+    const encoded = encodeURIComponent(family).replace(/%20/g, "+");
+    const cssUrl = weights
+      ? `https://fonts.googleapis.com/css2?family=${encoded}:wght@${weights}&display=swap`
+      : `https://fonts.googleapis.com/css2?family=${encoded}&display=swap`;
+    assets.push({
+      id,
+      title,
+      description,
+      category: "font",
+      source: "url",
+      fileName: `${family} (Google Fonts)`,
+      mimeType: "font/woff2",
+      mediaUrl: cssUrl,
+      externalUrl: `https://fonts.google.com/specimen/${encoded}`,
+      tags,
+      collectionId,
+      favorite,
+      rating,
+      notes,
+      meta: {
+        fontFamily: family,
+        googleFontUrl: cssUrl,
+      },
+      createdAt: now,
+      updatedAt: now,
+    });
+  };
+
+  const addLut = (
+    id: string,
+    title: string,
+    file: string,
+    tags: string[],
+    colors: string[],
+    description: string,
+    notes: string,
+    favorite = false,
+    rating = 4
+  ) => {
+    assets.push({
+      id,
+      title,
+      description,
+      category: "lut",
+      source: "demo",
+      fileName: file,
+      mimeType: "text/plain",
+      fileSize: 19810,
+      mediaUrl: `/demo-assets/${file}`,
+      tags,
+      collectionId: "col-cinema-grade",
+      favorite,
+      rating,
+      notes,
+      meta: {
+        lutSize: 9,
+        lutTitle: title,
+        dominantColors: colors,
+      },
+      createdAt: now,
+      updatedAt: now,
+    });
+  };
+
+  const addVisual = (
+    id: string,
+    category: AssetCategory,
+    title: string,
+    file: string,
+    width: number,
+    height: number,
+    blendMode: PreviewBlendMode,
+    tags: string[],
+    collectionId: string,
+    description: string,
+    notes: string,
+    favorite = false,
+    rating = 4
+  ) => {
+    assets.push({
+      id,
+      title,
+      description,
+      category,
+      source: "demo",
+      fileName: file,
+      mimeType: "image/svg+xml",
+      fileSize: 1200,
+      mediaUrl: `/demo-assets/${file}`,
+      tags,
+      collectionId,
+      favorite,
+      rating,
+      notes,
+      meta: {
+        width,
+        height,
+        blendMode,
+        aspectRatio: width === height ? "1:1" : width > height ? "16:9" : "4:5",
+      },
+      createdAt: now,
+      updatedAt: now,
+    });
+  };
+
+  const addBroll = (
+    id: string,
+    title: string,
+    url: string,
+    fileName: string,
+    duration: number,
+    tags: string[],
+    collectionId: string,
+    description: string,
+    notes: string,
+    favorite = false,
+    rating = 4
+  ) => {
+    assets.push({
+      id,
+      title,
+      description,
+      category: "broll",
+      source: "url",
+      fileName,
+      mimeType: "video/mp4",
+      mediaUrl: url,
+      externalUrl: url,
+      tags,
+      collectionId,
+      favorite,
+      rating,
+      notes,
+      meta: {
+        width: 1280,
+        height: 720,
+        duration,
+        fps: 24,
+        aspectRatio: "16:9",
+        embedProvider: "direct",
+      },
+      createdAt: now,
+      updatedAt: now,
+    });
+  };
+
+  // ================= 24 SFX & AUDIO =================
+  addSfx("demo-sfx-sub-boom", "Cinematic Sub Boom", "cinematic-sub-boom.wav", 2.0, 96044, ["impact", "boom", "trailer", "bass"], "col-sfx-foley", "Deep trailer-style pitch-drop sub impact with dark tail.", "Layer -6dB under title card reveal.", true, 5);
+  addSfx("demo-sfx-whoosh", "Air Whoosh Transition", "whoosh-transition.wav", 0.85, 40844, ["whoosh", "transition", "motion", "speed-ramp"], "col-sfx-foley", "Clean swept air whoosh ideal for whip pans & slide-ins.", "Align peak transient exactly on cut frame.", true, 5);
+  addSfx("demo-sfx-vine-boom", "Punchy Meme Bass Boom", "meme-vine-boom.wav", 1.25, 60044, ["meme", "boom", "comedy", "shorts"], "col-meme-vault", "Overdriven meme impact hit for deadpan zooms.", "Pair with 120% punch-in zoom.", true, 5);
+  addSfx("demo-sfx-riser", "Cinematic Tension Riser", "cinematic-riser-tension.wav", 2.6, 124844, ["riser", "tension", "buildup", "cinema"], "col-sfx-foley", "Escalating synth + filtered air tension swell.", "Cut sharply right before a Sub Boom drop.", true, 5);
+  addSfx("demo-sfx-braam", "Epic Cinema Braam Horn", "cinematic-braam-horn.wav", 2.2, 105644, ["braam", "trailer", "epic", "horn"], "col-cinema-grade", "Brassy Inception-style deep trailer chord.", "Use on dramatic establishing drone shots.", false, 5);
+  addSfx("demo-sfx-whip", "Fast Whip Pan Swoosh", "fast-whip-swoosh.wav", 0.42, 20204, ["whoosh", "whip", "fast", "reels"], "col-sfx-foley", "Snappy short air swoosh for fast Reels/TikTok cuts.", "Great for quick 6-frame zoom transitions.", false, 5);
+  addSfx("demo-sfx-glitch", "Digital Cyber Glitch Burst", "glitch-digital-burst.wav", 0.55, 26444, ["glitch", "cyber", "vfx", "tech"], "col-vfx-hud", "Bit-crushed stuttering digital interference burst.", "Pair with RGB Glitch Bars overlay.", false, 4);
+  addSfx("demo-sfx-tape-stop", "Analog Vinyl Tape Stop", "tape-stop-vinyl.wav", 1.1, 52844, ["tape-stop", "vinyl", "comedy", "cut"], "col-meme-vault", "Classic pitch-slowdown record/cassette stop effect.", "Drop right when music cuts to awkward silence.", true, 5);
+  addSfx("demo-sfx-click", "UI Crisp Shutter Click", "ui-crisp-click.wav", 0.16, 7724, ["ui", "click", "pop", "micro-sfx"], "col-youtube-kit", "Short tactile mechanical click for UI pop-ups & text.", "Pitch shift +2/-2st for bullet sequences.", false, 4);
+  addSfx("demo-sfx-dslr", "DSLR Camera Shutter Snap", "camera-dslr-shutter.wav", 0.28, 13484, ["camera", "shutter", "photo", "freeze-frame"], "col-youtube-kit", "Two-stage realistic mirror shutter click.", "Sync with white 2-frame flash on freeze frame.", false, 5);
+  addSfx("demo-sfx-pop", "YouTube Bubble Pop", "pop-bubble-notification.wav", 0.22, 10604, ["pop", "bubble", "caption", "shorts"], "col-youtube-kit", "Clean upward pop bloop for stickers & captions.", "Perfect for popping emojis and callouts on screen.", true, 5);
+  addSfx("demo-sfx-bell", "Subscribe Bell Ding", "bell-subscribe-ding.wav", 1.15, 55244, ["bell", "ding", "subscribe", "cta"], "col-youtube-kit", "Bright metallic bell chime for Subscribe CTA animation.", "Pair with Subscribe Bell CTA lower third.", false, 4);
+  addSfx("demo-sfx-censor", "Broadcast Censor Bleep 1kHz", "censor-tv-beep.wav", 0.65, 31244, ["beep", "censor", "meme", "tv"], "col-meme-vault", "Classic 1000Hz television bleep tone.", "Pair with Censored Black Bar graphic.", false, 4);
+  addSfx("demo-sfx-anime", "Anime Katana Flash Slice", "anime-flash-slice.wav", 0.6, 28844, ["anime", "slice", "metal", "action"], "col-vfx-hud", "High-speed metallic blade flash whoosh.", "Sync with Anime Speed Lines overlay.", false, 5);
+  addSfx("demo-sfx-boing", "Cartoon Spring Boing", "cartoon-boing-spring.wav", 0.75, 36044, ["boing", "cartoon", "funny", "meme"], "col-meme-vault", "Playful wobbling spring bounce sound.", "Great for bouncy scale-in meme text.", false, 4);
+  addSfx("demo-sfx-scratch", "DJ Record Scratch Rewind", "record-scratch-rewind.wav", 0.5, 24044, ["scratch", "rewind", "meme", "freeze"], "col-meme-vault", "Classic DJ scratch for 'yep, that's me' freeze cuts.", "Pair with VHS Rewind graphic.", false, 5);
+  addSfx("demo-sfx-keyboard", "Mechanical Keyboard Burst", "keyboard-mech-type.wav", 0.9, 43244, ["keyboard", "typing", "tech", "hud"], "col-vfx-hud", "Rapid tactile typing clicks for typewriter text reveals.", "Trim in Inspector to match exact word length.", false, 4);
+  addSfx("demo-sfx-heartbeat", "Suspense Heartbeat Pulse", "heartbeat-suspense-double.wav", 1.5, 72044, ["heartbeat", "suspense", "horror", "drama"], "col-sfx-foley", "Deep low-end lub-dub heartbeat loop.", "Enable Loop & speed up to 1.3x for rising panic.", false, 4);
+  addSfx("demo-sfx-clock", "Countdown Clock Ticks", "clock-tick-countdown.wav", 1.6, 76844, ["clock", "tick", "countdown", "tension"], "col-sfx-foley", "Sharp studio timer tick-tock sequence.", "Works well under challenge timers & intros.", false, 4);
+  addSfx("demo-sfx-vinyl", "Lo-Fi Vinyl Crackle Bed", "vinyl-crackle-lofi.wav", 2.4, 115244, ["vinyl", "lofi", "crackle", "ambient"], "col-cinema-grade", "Warm analog record surface dust & crackle loop.", "Mix quietly at -18dB under vlog storytelling.", false, 4);
+  addSfx("demo-sfx-rain", "Soft Rain Ambient Texture", "rain-ambient-soft.wav", 2.4, 115244, ["rain", "ambient", "atmosphere", "calm"], "col-sfx-foley", "Smooth calming rain ambience bed for moody B-roll.", "Loop underneath melancholic or night footage.", false, 4);
+  addSfx("demo-sfx-dundun", "Dramatic Plot Twist Chord", "dramatic-dun-dun.wav", 1.45, 69644, ["dramatic", "plot-twist", "meme", "chord"], "col-meme-vault", "Classic two-hit suspenseful plot twist sting.", "Pair with Plot Twist Stamp sticker.", false, 5);
+  addSfx("demo-sfx-error", "Comedic Error Buzzer", "error-windows-buzz.wav", 0.5, 24044, ["error", "buzz", "fail", "meme"], "col-meme-vault", "Blunt wrong-answer fail buzzer for comedy edits.", "Great for fail compilations and red-X callouts.", false, 4);
+  addSfx("demo-sfx-levelup", "Achievement Sparkle Chime", "level-up-sparkle.wav", 0.85, 40844, ["chime", "level-up", "gaming", "success"], "col-youtube-kit", "Bright uplifting arpeggio reward chime.", "Use on Mission Passed or milestone counters.", false, 4);
+
+  // ================= 22 CURATED GOOGLE FONTS =================
+  addFont("demo-font-syne", "Syne", "Syne ExtraBold Display", "600;700;800", ["display", "headline", "thumbnail", "modern"], "col-type-pack", "Wide avant-garde geometric display font for bold intros.", "Tight tracking (-0.03em) looks killer on full-bleed titles.", true, 5);
+  addFont("demo-font-bebas", "Bebas Neue", "Bebas Neue Condensed", "", ["condensed", "shorts", "captions", "poster"], "col-type-pack", "Tall all-caps impact font for Reels, TikTok & posters.", "Pair with 4px black stroke + shadow for mobile readability.", true, 5);
+  addFont("demo-font-anton", "Anton", "Anton Heavy Thumbnail", "", ["thumbnail", "youtube", "impact", "bold"], "col-type-pack", "Ultra-dense viral YouTube thumbnail headline typeface.", "High contrast yellow/white fill pops immediately on dark B-roll.", true, 5);
+  addFont("demo-font-bangers", "Bangers", "Bangers Comic Meme", "", ["comic", "meme", "funny", "gaming"], "col-meme-vault", "Energetic comic-book shout font for memes & gaming edits.", "Tilt -4° with thick black outline for comedic callouts.", false, 5);
+  addFont("demo-font-montserrat", "Montserrat", "Montserrat Black Captions", "600;700;800;900", ["captions", "shorts", "hormozi", "clean"], "col-type-pack", "Industry-standard bold geometric sans for viral Shorts captions.", "Use 900 Black uppercase with green/yellow active word highlight.", true, 5);
+  addFont("demo-font-oswald", "Oswald", "Oswald Editorial Title", "500;600;700", ["editorial", "documentary", "condensed", "youtube"], "col-type-pack", "Crisp tall neo-grotesque for documentaries & video essays.", "Add +0.06em tracking for clean chapter dividers.", false, 4);
+  addFont("demo-font-archivo", "Archivo Black", "Archivo Black Punch", "", ["heavy", "sports", "thumbnail", "headline"], "col-type-pack", "Chunky ultra-heavy display face for sports & hype edits.", "Works great with kinetic scale-in bounce keyframes.", false, 5);
+  addFont("demo-font-poppins", "Poppins", "Poppins Clean UI & Subtitles", "500;600;700;800", ["subtitles", "modern", "ui", "vlog"], "col-type-pack", "Friendly rounded geometric sans for explainer & SaaS videos.", "Clean legibility at small subtitle sizes.", false, 4);
+  addFont("demo-font-orbitron", "Orbitron", "Orbitron Sci-Fi HUD", "600;700;800;900", ["scifi", "hud", "cyberpunk", "tech"], "col-vfx-hud", "Futuristic geometric tech font for cyberpunk & HUD graphics.", "Pair with Cyan Anamorphic Flare and Tactical HUD.", false, 5);
+  addFont("demo-font-jetbrains", "JetBrains Mono", "JetBrains Mono Timecode", "500;600;700", ["mono", "code", "hud", "timecode"], "col-vfx-hud", "Razor-sharp monospace font for terminal overlays & specs.", "Ideal for camera metadata & coding tutorial callouts.", false, 5);
+  addFont("demo-font-spacemono", "Space Mono", "Space Mono Retro Tech", "400;700", ["mono", "retro", "editorial", "vhs"], "col-vfx-hud", "Quirky retro-futuristic monospace for indie documentaries.", "Great for date stamps and location lower thirds.", false, 4);
+  addFont("demo-font-playfair", "Playfair Display", "Playfair Display Cinema Serif", "600;700;800", ["serif", "cinema", "luxury", "vlog"], "col-cinema-grade", "High-contrast editorial serif for aesthetic travel & fashion films.", "Use italic weight over 35mm film grain.", true, 5);
+  addFont("demo-font-cinzel", "Cinzel", "Cinzel Epic Trailer Serif", "600;700;800", ["trailer", "epic", "movie", "serif"], "col-cinema-grade", "Roman-inspired cinematic title font for movie trailers.", "Wide letter-spacing (+12px) with slow opacity fade-in.", false, 5);
+  addFont("demo-font-dmserif", "DM Serif Display", "DM Serif Editorial", "", ["serif", "essay", "magazine", "aesthetic"], "col-cinema-grade", "Bold modern serif for Vox-style video essays and quotes.", "High impact on paper grunge texture backgrounds.", false, 4);
+  addFont("demo-font-russo", "Russo One", "Russo One Gaming & Sports", "", ["gaming", "esports", "bold", "stream"], "col-type-pack", "Aggressive wide blocky display font for gaming montages.", "Works great with gradient metallic fill.", false, 4);
+  addFont("demo-font-bungee", "Bungee", "Bungee Urban Street", "", ["street", "poster", "urban", "shorts"], "col-type-pack", "Bold urban signage font that demands instant attention.", "Awesome for high-energy music video lyrics.", false, 4);
+  addFont("demo-font-rubikmono", "Rubik Mono One", "Rubik Mono One Block", "", ["block", "meme", "kinetic", "bold"], "col-meme-vault", "Ultra-wide chunky monospaced display letters.", "Fill entire frame width for kinetic beat-sync cuts.", false, 4);
+  addFont("demo-font-pressstart", "Press Start 2P", "Press Start 2P 8-Bit Pixel", "", ["pixel", "retro", "8bit", "gaming"], "col-meme-vault", "Authentic arcade 8-bit bitmap style font for gaming memes.", "Pair with Level Up Sparkle SFX and CRT Scanlines.", false, 5);
+  addFont("demo-font-marker", "Permanent Marker", "Permanent Marker Vlog", "", ["handwritten", "vlog", "brush", "thumbnail"], "col-youtube-kit", "Expressive felt-tip marker handwriting for vlogs & annotations.", "Great for pointing arrows and casual notes.", false, 4);
+  addFont("demo-font-caveat", "Caveat", "Caveat Aesthetic Script", "600;700", ["handwritten", "aesthetic", "polaroid", "vlog"], "col-cinema-grade", "Natural brush handwriting for Polaroid captions & journals.", "Pair with Polaroid Frame Matte overlay.", false, 4);
+  addFont("demo-font-righteous", "Righteous", "Righteous Retro Pop", "", ["retro", "70s", "music", "podcast"], "col-type-pack", "Smooth retro-modern display face for podcasts & music edits.", "Pairs well with Warm Amber Light Leak.", false, 4);
+  addFont("demo-font-unbounded", "Unbounded", "Unbounded Next-Gen Wide", "600;700;800", ["wide", "modern", "tech", "motion"], "col-type-pack", "Ultra-modern wide variable display font for motion design.", "Killer for title cards over Motion Blueprint Grid.", false, 5);
+
+  // ================= 12 3D LUTs (.cube) =================
+  addLut("demo-lut-teal-orange", "Teal & Orange Cinema", "teal-orange-cinema.cube", ["cinema", "blockbuster", "teal-orange", "rec709"], ["#0D9488", "#F59E0B", "#0F172A"], "Classic blockbuster grade pushing shadows teal & skin warm amber.", "Best at 65-80% intensity on Rec.709 footage.", true, 5);
+  addLut("demo-lut-fuji", "Fuji Nostalgia 35mm", "fuji-nostalgia-35mm.cube", ["film", "fuji", "vintage", "35mm"], ["#15803D", "#D97706", "#1E293B"], "Soft lifted shadows, lush emerald greens, warm vintage skin.", "Great for travel vlogs and daylight portraits.", true, 5);
+  addLut("demo-lut-kodak", "Kodak Portra 400 Warm", "kodak-portra-warm.cube", ["kodak", "portra", "portrait", "warm"], ["#D97706", "#FDE68A", "#78350F"], "Creamy warm analog skin tones with soft rolled highlights.", "Ideal for talking-head YouTube & lifestyle shoots.", true, 5);
+  addLut("demo-lut-cyberpunk", "Cyberpunk Neon Night", "cyberpunk-neon-night.cube", ["cyberpunk", "neon", "night", "scifi"], ["#06B6D4", "#D946EF", "#0F172A"], "Electric cyan shadows with punchy magenta/violet highlights.", "Use on night city B-roll & tech desk setups.", false, 5);
+  addLut("demo-lut-emerald", "Moody Emerald Forest", "moody-emerald-forest.cube", ["moody", "forest", "dark", "nature"], ["#065F46", "#334155", "#92400E"], "Deep desaturated pine greens with cinematic dark contrast.", "Awesome for outdoor B-roll & documentary storytelling.", false, 4);
+  addLut("demo-lut-golden", "Golden Hour Sunset", "golden-hour-sunset.cube", ["sunset", "golden", "warm", "travel"], ["#F59E0B", "#EA580C", "#FEF08A"], "Rich golden-hour warmth & glowing sunlit midtones.", "Adds instant magic-hour feel to flat afternoon clips.", false, 5);
+  addLut("demo-lut-arctic", "Arctic Cold Thriller", "arctic-cold-thriller.cube", ["cold", "blue", "thriller", "suspense"], ["#0284C7", "#38BDF8", "#0F172A"], "Crisp steel-blue shadows for crime, tech & mystery edits.", "Pair with Suspense Heartbeat SFX.", false, 4);
+  addLut("demo-lut-vhs", "VHS Retro 1995 Fade", "vhs-retro-1995.cube", ["vhs", "retro", "90s", "faded"], ["#C084FC", "#FDBA74", "#3F3F46"], "Lifted analog matte blacks with nostalgic 90s color cast.", "Stack with VHS 1998 Date Stamp & CRT Scanlines.", false, 4);
+  addLut("demo-lut-noir", "Noir High Contrast B&W", "noir-high-contrast.cube", ["bw", "noir", "monochrome", "documentary"], ["#E2E8F0", "#64748B", "#0F172A"], "Dramatic monochrome silver-gelatin contrast with cool depth.", "Strong contrast for dramatic flashback cuts.", false, 4);
+  addLut("demo-lut-matrix", "Matrix Phosphor Green", "matrix-green-noir.cube", ["matrix", "green", "hacker", "scifi"], ["#10B981", "#064E3B", "#020617"], "Iconic sci-fi phosphor green tint with crushed shadows.", "Great for coding/hacking parody scenes.", false, 4);
+  addLut("demo-lut-pastel", "Pastel Dream Vlog", "pastel-dream-vlog.cube", ["pastel", "airy", "soft", "aesthetic"], ["#F9A8D4", "#BAE6FD", "#FEF3C7"], "Soft airy lifted exposure for aesthetic cafe & lifestyle vlogs.", "Keep intensity around 50-75%.", false, 4);
+  addLut("demo-lut-bleach", "Bleach Bypass Action", "bleach-bypass-action.cube", ["bleach-bypass", "action", "gritty", "cinema"], ["#94A3B8", "#475569", "#09090B"], "Gritty silver-retained desaturated high-contrast action look.", "Use on sports, cars, and intense action montages.", false, 5);
+
+  // ================= 12 ALPHA OVERLAYS & VFX =================
+  addVisual("demo-overlay-rec-hud", "overlay", "Cinema 4K REC Viewfinder HUD", "rec-viewfinder-hud.svg", 1920, 1080, "normal", ["hud", "camera", "rec", "alpha"], "col-vfx-hud", "Transparent camera viewfinder overlay with 24fps & timecode.", "Drop directly above B-roll track, alpha ready.", true, 5);
+  addVisual("demo-overlay-flare", "overlay", "Anamorphic Cyan Lens Flare", "anamorphic-flare-cyan.svg", 1600, 900, "screen", ["flare", "anamorphic", "vfx", "cyan"], "col-vfx-hud", "Horizontal sci-fi optical streak flare for Screen compositing.", "Set blend mode to Screen or Add.", true, 5);
+  addVisual("demo-overlay-flare-amber", "overlay", "Anamorphic Amber Cinema Flare", "anamorphic-flare-amber.svg", 1600, 900, "screen", ["flare", "amber", "cinema", "warm"], "col-cinema-grade", "Warm golden cinema anamorphic lens flare streak.", "Animate horizontal slide during camera transitions.", false, 5);
+  addVisual("demo-overlay-letterbox", "overlay", "2.35:1 Cinema Matte & Guides", "letterbox-235-guides.svg", 1920, 1080, "normal", ["letterbox", "2.35", "cinema", "guides"], "col-cinema-grade", "Widescreen anamorphic bars paired with rule-of-thirds lines.", "Reference framing guide or final cinema crop.", false, 4);
+  addVisual("demo-overlay-vhs", "overlay", "VHS 1998 Camcorder Date Stamp", "vhs-timestamp-1998.svg", 1600, 900, "screen", ["vhs", "90s", "retro", "camcorder"], "col-vfx-hud", "Nostalgic PLAY ▶ SP DEC 1998 camcorder HUD overlay.", "Combine with VHS Retro LUT + CRT Scanlines.", true, 5);
+  addVisual("demo-overlay-glitch", "overlay", "RGB Chromatic Glitch Bars", "glitch-rgb-bars.svg", 1600, 900, "screen", ["glitch", "rgb", "transition", "cyber"], "col-vfx-hud", "Horizontal cyan/magenta glitch distortion slices.", "Flash for 3-5 frames synced with Digital Glitch Burst SFX.", false, 5);
+  addVisual("demo-overlay-sprockets", "overlay", "Kodak 35mm Film Sprocket Frame", "film-35mm-sprockets.svg", 1600, 900, "normal", ["35mm", "kodak", "film", "frame"], "col-cinema-grade", "Authentic 35mm film strip border with frame numbers.", "Pair with 35mm Film Grain texture.", false, 5);
+  addVisual("demo-overlay-subscribe", "overlay", "YouTube Subscribe & Bell CTA", "subscribe-bell-cta.svg", 1100, 260, "normal", ["youtube", "subscribe", "lower-third", "cta"], "col-youtube-kit", "Clean dark-mode Subscribe + notification bell lower third.", "Slide in from bottom + Subscribe Bell Ding SFX.", false, 5);
+  addVisual("demo-overlay-speedlines", "overlay", "Anime Radial Action Speed Lines", "anime-speed-lines.svg", 1600, 900, "screen", ["anime", "speed-lines", "action", "meme"], "col-meme-vault", "High-energy radial manga action lines with transparent center.", "Keyframes: alternate scale 100% / 108% every 2 frames.", true, 5);
+  addVisual("demo-overlay-target", "overlay", "Tactical Sci-Fi Target HUD", "tactical-target-hud.svg", 1600, 900, "screen", ["hud", "target", "scifi", "tracking"], "col-vfx-hud", "Futuristic lock-on targeting reticle with telemetry text.", "Motion-track onto moving subject in After Effects/Resolve.", false, 4);
+  addVisual("demo-overlay-vignette", "overlay", "Cinema Soft Optical Vignette", "cinema-soft-vignette.svg", 1600, 900, "multiply", ["vignette", "cinema", "dark", "lens"], "col-cinema-grade", "Smooth edge darkening to draw viewer focus to center.", "Adjust opacity 40-75% on top track.", false, 4);
+  addVisual("demo-overlay-polaroid", "overlay", "Instant Polaroid Photo Frame", "polaroid-frame-matte.svg", 900, 1080, "normal", ["polaroid", "frame", "vlog", "photo"], "col-youtube-kit", "Classic instant photo cutout frame with transparent window.", "Add slight -3° rotation + drop shadow over blurred B-roll.", false, 4);
+
+  // ================= 10 TEXTURES & GRAIN =================
+  addVisual("demo-texture-grain", "texture", "35mm Fine Film Grain", "35mm-film-grain.svg", 600, 600, "overlay", ["grain", "film", "35mm", "analog"], "col-cinema-grade", "Neutral gray 35mm organic noise texture for Overlay blending.", "Use Overlay blend at 18-30% opacity.", true, 5);
+  addVisual("demo-texture-grit16", "texture", "16mm Heavy Vintage Grit", "16mm-heavy-grit.svg", 600, 600, "overlay", ["16mm", "grit", "vintage", "grain"], "col-cinema-grade", "Coarse textured 16mm grain for raw music videos & intros.", "Soft Light or Overlay at 25-40% opacity.", false, 4);
+  addVisual("demo-texture-halftone", "texture", "Comic Halftone Dots", "halftone-comic-dots.svg", 600, 600, "screen", ["halftone", "comic", "dots", "thumbnail"], "col-meme-vault", "High-contrast neon-accent comic halftone pattern.", "Mask behind subject cutouts in thumbnails.", false, 4);
+  addVisual("demo-texture-grid", "texture", "Motion Blueprint Tech Grid", "motion-blueprint-grid.svg", 800, 600, "normal", ["grid", "blueprint", "motion", "explainer"], "col-vfx-hud", "Technical cyan-on-dark blueprint grid for explainer graphics.", "Great backdrop for animated charts & UI mockups.", false, 5);
+  addVisual("demo-texture-crt", "texture", "Retro CRT Monitor Scanlines", "crt-scanlines-overlay.svg", 600, 600, "multiply", ["crt", "scanlines", "retro", "vhs"], "col-vfx-hud", "Authentic horizontal CRT television scanline pattern.", "Tile 2×2 at 35% opacity over retro footage.", false, 5);
+  addVisual("demo-texture-leak-amber", "texture", "Warm Amber Film Light Leak", "light-leak-warm-amber.svg", 1200, 675, "screen", ["light-leak", "amber", "transition", "film"], "col-cinema-grade", "Organic red-orange cinema film burn light leak.", "Set blend mode to Screen over cuts for seamless transitions.", true, 5);
+  addVisual("demo-texture-leak-prism", "texture", "Prism Violet & Cyan Light Leak", "light-leak-prism-violet.svg", 1200, 675, "screen", ["light-leak", "prism", "neon", "music"], "col-vfx-hud", "Dreamy magenta-cyan optical prism glow.", "Screen blend mode at 60% for music video bridges.", false, 5);
+  addVisual("demo-texture-paper", "texture", "Vintage Kraft Paper Grunge", "paper-kraft-grunge.svg", 600, 600, "multiply", ["paper", "collage", "grunge", "documentary"], "col-youtube-kit", "Tactile craft paper surface for Vox/match-cut paper animations.", "Multiply blend over text or cutout photo collages.", false, 5);
+  addVisual("demo-texture-carbon", "texture", "Dark Carbon Fiber Weave", "carbon-tech-weave.svg", 600, 600, "normal", ["carbon", "tech", "dark", "review"], "col-vfx-hud", "Sleek dark woven surface for hardware & car reviews.", "Tile 2×2 as subtle animated background.", false, 4);
+  addVisual("demo-texture-stars", "texture", "Deep Space Starfield Nebula", "starfield-nebula-bg.svg", 1200, 675, "screen", ["space", "stars", "nebula", "background"], "col-vfx-hud", "Dark cosmic starfield with soft blue-pink nebula glow.", "Add slow 100% -> 112% Ken Burns zoom.", false, 4);
+
+  // ================= 10 MEMES & GRAPHIC STICKERS =================
+  addVisual("demo-meme-tbc", "meme", "To Be Continued Arrow", "to-be-continued-arrow.svg", 920, 260, "normal", ["meme", "cliffhanger", "sticker", "freeze-frame"], "col-meme-vault", "Classic transparent editing graphic for cliffhanger freeze cuts.", "Pair with sepia tint + guitar bass drop.", true, 5);
+  addVisual("demo-meme-breaking", "meme", "Breaking News Lower Third", "breaking-news-lower-third.svg", 1280, 280, "normal", ["lower-third", "news", "parody", "meme"], "col-meme-vault", "Broadcast-style parody Breaking News graphic.", "Slide up from bottom with 12-frame ease-out.", true, 5);
+  addVisual("demo-meme-censored", "meme", "CENSORED Red-Border Bar", "censored-black-bar.svg", 900, 260, "normal", ["censored", "bar", "meme", "comedy"], "col-meme-vault", "Bold black censor tape bar with red outline.", "Pair with Broadcast Censor Bleep 1kHz SFX.", false, 5);
+  addVisual("demo-meme-redarrow", "meme", "Thumbnail Red Circle & Arrow", "thumbnail-red-arrow-circle.svg", 1000, 560, "normal", ["thumbnail", "arrow", "youtube", "clickbait"], "col-youtube-kit", "Iconic YouTube red highlight circle & bold pointer arrow.", "Drop straight onto thumbnails or callout zooms.", true, 5);
+  addVisual("demo-meme-mission", "meme", "Mission Passed Respect+ Banner", "mission-passed-banner.svg", 1000, 320, "normal", ["gaming", "mission-passed", "meme", "gta"], "col-meme-vault", "Classic golden gaming victory banner sticker.", "Pair with Achievement Sparkle Chime SFX.", false, 5);
+  addVisual("demo-meme-plottwist", "meme", "PLOT TWIST Grunge Stamp", "plot-twist-stamp.svg", 900, 340, "normal", ["plot-twist", "stamp", "meme", "drama"], "col-meme-vault", "Tilted distressed red rubber stamp for sudden reveals.", "Slam scale 180% -> 100% synced with Dramatic Dun-Dun SFX.", false, 5);
+  addVisual("demo-meme-comic", "meme", "Comic Starburst 'WAIT WHAT?!'", "comic-speech-boom.svg", 900, 500, "normal", ["comic", "reaction", "meme", "shorts"], "col-meme-vault", "Dynamic yellow comic explosion callout sticker.", "Pair with Cartoon Boing or Vine Boom SFX.", false, 4);
+  addVisual("demo-meme-hazard", "meme", "Caution Hazard Tape Strip", "warning-hazard-tape.svg", 1200, 220, "normal", ["warning", "tape", "caution", "banner"], "col-youtube-kit", "Bold yellow-black caution strip for disclaimers & intros.", "Animate horizontal slide across frame.", false, 4);
+  addVisual("demo-meme-rewind", "meme", "VHS Neon << REWIND Graphic", "rewind-vhs-icon.svg", 900, 280, "normal", ["rewind", "vhs", "meme", "cut"], "col-meme-vault", "Retro neon blue rewind badge for flashback cuts.", "Pair with DJ Record Scratch Rewind SFX.", false, 5);
+  addVisual("demo-meme-alert", "meme", "Streamer Clip Alert Pop-Up", "live-chat-alert-box.svg", 960, 280, "normal", ["stream", "alert", "gaming", "popup"], "col-youtube-kit", "Neon purple highlight alert card for gaming & stream edits.", "Pop in with YouTube Bubble Pop SFX.", false, 4);
+
+  // ================= 8 HD SAMPLE B-ROLL CLIPS =================
+  addBroll("demo-broll-sample-url", "Cinema Action — For Bigger Blazes", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", "ForBiggerBlazes.mp4", 15, ["b-roll", "hd", "action", "cinema"], "col-youtube-kit", "Fast-paced HD cinema B-roll sample for testing hover scrub & LUT pacing.", "Hover card to scrub silently, or open Inspector for Safe-Zone checks.", true, 5);
+  addBroll("demo-broll-escapes", "Scenic Roadtrip — For Bigger Escapes", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", "ForBiggerEscapes.mp4", 15, ["b-roll", "travel", "outdoor", "hd"], "col-cinema-grade", "Bright outdoor lifestyle footage ideal for testing 9:16 Reels Safe-Zone.", "Try 9:16 Safe-Zone overlay in Inspector.", false, 4);
+  addBroll("demo-broll-fun", "Vibrant Energy — For Bigger Fun", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", "ForBiggerFun.mp4", 60, ["b-roll", "vibrant", "commercial", "hd"], "col-youtube-kit", "High-energy colorful commercial clip for cut-pacing practice.", "Great for testing 1.5x / 2x speed playback.", false, 4);
+  addBroll("demo-broll-joyrides", "Automotive Motion — Bigger Joyrides", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4", "ForBiggerJoyrides.mp4", 15, ["car", "motion", "speed-ramp", "b-roll"], "col-cinema-grade", "Dynamic car tracking shot for speed-ramp and whoosh sync tests.", "Pair with Fast Whip Pan Swoosh SFX.", true, 5);
+  addBroll("demo-broll-meltdowns", "Dramatic Mood — Bigger Meltdowns", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4", "ForBiggerMeltdowns.mp4", 15, ["dramatic", "interior", "moody", "b-roll"], "col-cinema-grade", "Moody indoor scene great for dark cinema framing checks.", "Check 2.35:1 framing & contrast.", false, 4);
+  addBroll("demo-broll-volkswagen", "Automotive Highway — GTI Review", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4", "VolkswagenGTIReview.mp4", 593, ["automotive", "review", "highway", "b-roll"], "col-youtube-kit", "Long-form automotive review footage with talking-head & rolling shots.", "Ideal for practicing B-roll cutaways & lower thirds.", false, 4);
+  addBroll("demo-broll-rally", "Motorsports Action — Subaru Outback", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4", "SubaruOutbackOnStreetAndDirt.mp4", 594, ["dirt", "rally", "action", "outdoor"], "col-cinema-grade", "Street and dirt driving B-roll with dust and dynamic motion.", "Pair with Bleach Bypass LUT & Cinema Sub Boom.", false, 4);
+  addBroll("demo-broll-bullrun", "Night & City Cars — Bullrun Rally", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4", "WeAreGoingOnBullrun.mp4", 47, ["cars", "montage", "travel", "b-roll"], "col-youtube-kit", "Energetic road rally montage clip with quick camera pans.", "Great test clip for whip-pan transitions.", false, 4);
+
+  return {
+    version: CURRENT_DB_VERSION,
+    collections,
+    assets,
+  };
+}

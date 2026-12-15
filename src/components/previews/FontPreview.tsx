@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Type } from "lucide-react";
 import type { StashAsset } from "@/types/asset";
+import { useInView } from "@/lib/use-in-view";
 
 interface FontPreviewProps {
   asset: StashAsset;
@@ -13,6 +14,7 @@ interface FontPreviewProps {
 const loadedFonts = new Set<string>();
 
 export function FontPreview({ asset, mode, sampleText }: FontPreviewProps) {
+  const { ref: containerRef, inView } = useInView(mode === "card", "260px");
   const familyName = asset.meta.fontFamily || `StashFont_${asset.id.replace(/[^a-zA-Z0-9]/g, "")}`;
   const [ready, setReady] = useState(loadedFonts.has(familyName));
   const [customText, setCustomText] = useState(
@@ -27,6 +29,7 @@ export function FontPreview({ asset, mode, sampleText }: FontPreviewProps) {
   }, [sampleText]);
 
   useEffect(() => {
+    if (!inView) return;
     if (loadedFonts.has(familyName)) {
       setReady(true);
       return;
@@ -74,7 +77,7 @@ export function FontPreview({ asset, mode, sampleText }: FontPreviewProps) {
     return () => {
       cancelled = true;
     };
-  }, [asset.mediaUrl, asset.meta.googleFontUrl, familyName]);
+  }, [asset.mediaUrl, asset.meta.googleFontUrl, familyName, inView]);
 
   const previewFontStyle: React.CSSProperties = {
     fontFamily: `"${familyName}", var(--font-fira-sans), sans-serif`,
@@ -82,7 +85,10 @@ export function FontPreview({ asset, mode, sampleText }: FontPreviewProps) {
 
   if (mode === "card") {
     return (
-      <div className="relative flex aspect-video w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0A101D] via-[#0E121B] to-[#090B10] p-4">
+      <div
+        ref={containerRef}
+        className="relative flex aspect-video w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0A101D] via-[#0E121B] to-[#090B10] p-4"
+      >
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] text-sky-300/90 uppercase tracking-wider">
             {familyName}

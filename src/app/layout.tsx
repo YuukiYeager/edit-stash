@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   title: "Edit Stash — Centralized Creative Asset Hub",
   description:
     "Collect, preview, grade, audition, and organize B-roll, SFX, overlays, LUTs, fonts, textures, and memes in one Pro Studio workspace.",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.svg",
+    apple: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({

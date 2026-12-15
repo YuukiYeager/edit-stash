@@ -9,6 +9,7 @@ import {
   type ParsedCubeLut,
 } from "@/lib/lut-parser";
 import { extractPaletteFromImageData } from "@/lib/color-palette";
+import { useInView } from "@/lib/use-in-view";
 import { SafeZoneGuides, type SafeZoneMode } from "./SafeZoneGuides";
 import { ColorPaletteStrip } from "./ColorPaletteStrip";
 
@@ -18,8 +19,27 @@ interface LutPreviewProps {
 }
 
 const lutCache = new Map<string, ParsedCubeLut>();
+const refImageCache = new Map<string, HTMLImageElement>();
+
+function loadCachedImage(url: string): Promise<HTMLImageElement> {
+  const existing = refImageCache.get(url);
+  if (existing && existing.complete && existing.naturalWidth > 0) {
+    return Promise.resolve(existing);
+  }
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (url.startsWith("/")) refImageCache.set(url, img);
+      resolve(img);
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
 
 export function LutPreview({ asset, mode }: LutPreviewProps) {
+  const { ref: containerRef, inView } = useInView(mode === "card", "260px");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [lut, setLut] = useState<ParsedCubeLut | null>(
     () => lutCache.get(asset.mediaUrl) || null
@@ -37,6 +57,7 @@ export function LutPreview({ asset, mode }: LutPreviewProps) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!inView) return;
     if (lutCache.has(asset.mediaUrl)) {
       setLut(lutCache.get(asset.mediaUrl)!);
       return;
@@ -62,60 +83,60 @@ export function LutPreview({ asset, mode }: LutPreviewProps) {
     return () => {
       cancelled = true;
     };
-  }, [asset.mediaUrl]);
+  }, [asset.mediaUrl, inView]);
 
   useEffect(() => {
+    if (!inView) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
 
     let cancelled = false;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      if (cancelled) return;
-      const targetW = mode === "inspector" ? 640 : 384;
-      const targetH = Math.round((targetW * 9) / 16);
-      canvas.width = targetW;
-      canvas.height = targetH;
+    loadCachedImage(testImageUrl)
+      .then((img) => {
+        if (cancelled) return;
+        const targetW = mode === "inspector" ? 640 : 320;
+        const targetH = Math.round((targetW * 9) / 16);
+        canvas.width = targetW;
+        canvas.height = targetH;
 
-      const imgAspect = img.width / Math.max(1, img.height);
-      const canvasAspect = targetW / targetH;
-      let drawW = targetW;
-      let drawH = targetH;
-      let offsetX = 0;
-      let offsetY = 0;
-      if (imgAspect > canvasAspect) {
-        drawW = targetH * imgAspect;
-        offsetX = (targetW - drawW) / 2;
-      } else {
-        drawH = targetW / imgAspect;
-        offsetY = (targetH - drawH) / 2;
-      }
+        const imgAspect = img.width / Math.max(1, img.height);
+        const canvasAspect = targetW / targetH;
+        let drawW = targetW;
+        let drawH = targetH;
+        let offsetX = 0;
+        let offsetY = 0;
+        if (imgAspect > canvasAspect) {
+          drawW = targetH * imgAspect;
+          offsetX = (targetW - drawW) / 2;
+        } else {
+          drawH = targetW / imgAspect;
+          offsetY = (targetH - drawH) / 2;
+        }
 
-      ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
 
-      if (lut) {
-        const splitX = Math.round((split / 100) * targetW);
-        const gradedWidth = targetW - splitX;
-        if (gradedWidth > 0) {
-          const region = ctx.getImageData(splitX, 0, gradedWidth, targetH);
-          applyCubeLutToImageData(region, lut, intensity / 100);
-          ctx.putImageData(region, splitX, 0);
-          if (mode === "inspector" && gradedWidth >= 64) {
-            const colors = extractPaletteFromImageData(region, 5);
-            if (colors.length > 0) setGradedPalette(colors);
+        if (lut) {
+          const splitX = Math.round((split / 100) * targetW);
+          const gradedWidth = targetW - splitX;
+          if (gradedWidth > 0) {
+            const region = ctx.getImageData(splitX, 0, gradedWidth, targetH);
+            applyCubeLutToImageData(region, lut, intensity / 100);
+            ctx.putImageData(region, splitX, 0);
+            if (mode === "inspector" && gradedWidth >= 64) {
+              const colors = extractPaletteFromImageData(region, 5);
+              if (colors.length > 0) setGradedPalette(colors);
+            }
           }
         }
-      }
-    };
-    img.src = testImageUrl;
+      })
+      .catch(() => {});
 
     return () => {
       cancelled = true;
     };
-  }, [lut, split, intensity, testImageUrl, mode, imgVersion]);
+  }, [lut, split, intensity, testImageUrl, mode, imgVersion, inView]);
 
   const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (mode !== "card") return;
@@ -134,6 +155,7 @@ export function LutPreview({ asset, mode }: LutPreviewProps) {
 
   return (
     <div
+      ref={containerRef}
       className={`relative w-full overflow-hidden bg-[#0A0C12] ${
         mode === "inspector" ? "rounded-xl border border-amber-500/20" : "aspect-video"
       }`}

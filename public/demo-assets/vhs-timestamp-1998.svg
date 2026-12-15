@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <g font-family="monospace" font-weight="700" fill="#F8FAFC" filter="drop-shadow(3px 0 0 #EF4444)">
+    <text x="88" y="128" font-size="58" letter-spacing="6">PLAY ▶</text>
+    <text x="1290" y="128" font-size="52" letter-spacing="5">SP</text>
+    <text x="88" y="790" font-size="48" letter-spacing="4">PM 09:42</text>
+    <text x="88" y="848" font-size="52" letter-spacing="5">DEC. 15 1998</text>
+    <text x="1150" y="848" font-size="44" letter-spacing="4">SLP 01:24:09</text>
+  </g>
+  <rect x="0" y="864" width="1600" height="10" fill="#FFFFFF" fill-opacity="0.24"/>
+</svg>

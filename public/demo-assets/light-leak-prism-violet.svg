@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs>
+    <radialGradient id="pv1" cx="25%" cy="35%" r="50%"><stop offset="0%" stop-color="#E879F9"/><stop offset="48%" stop-color="#7C3AED" stop-opacity="0.65"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pv2" cx="76%" cy="62%" r="52%"><stop offset="0%" stop-color="#67E8F9"/><stop offset="45%" stop-color="#2563EB" stop-opacity="0.6"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="#04050C"/>
+  <rect width="1200" height="675" fill="url(#pv1)"/>
+  <rect width="1200" height="675" fill="url(#pv2)"/>
+</svg>

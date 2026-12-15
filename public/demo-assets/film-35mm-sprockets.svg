@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <rect x="0" y="0" width="130" height="900" fill="#09090B"/>
+  <rect x="1470" y="0" width="130" height="900" fill="#09090B"/>
+  <g fill="#F8FAFC" fill-opacity="0.9">
+    <rect x="32" y="40" width="66" height="44" rx="8"/><rect x="32" y="160" width="66" height="44" rx="8"/>
+    <rect x="32" y="280" width="66" height="44" rx="8"/><rect x="32" y="400" width="66" height="44" rx="8"/>
+    <rect x="32" y="520" width="66" height="44" rx="8"/><rect x="32" y="640" width="66" height="44" rx="8"/>
+    <rect x="32" y="760" width="66" height="44" rx="8"/>
+    <rect x="1502" y="40" width="66" height="44" rx="8"/><rect x="1502" y="160" width="66" height="44" rx="8"/>
+    <rect x="1502" y="280" width="66" height="44" rx="8"/><rect x="1502" y="400" width="66" height="44" rx="8"/>
+    <rect x="1502" y="520" width="66" height="44" rx="8"/><rect x="1502" y="640" width="66" height="44" rx="8"/>
+    <rect x="1502" y="760" width="66" height="44" rx="8"/>
+  </g>
+  <text x="1480" y="880" fill="#F59E0B" font-family="monospace" font-size="24" font-weight="700">KODAK 5219 · 36A</text>
+</svg>
